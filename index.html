@@ -248,7 +248,12 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .dev-only{display:none}
 body.is-dev .dev-only{display:block}
 .dev-badge{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 12px;border-radius:99px;background:rgba(255,212,107,.12);border:1px solid rgba(255,212,107,.35);color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.14em;line-height:1}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.gstat{display:flex;align-items:center;gap:14px;padding:14px 18px;margin-bottom:12px;font-size:13px;color:var(--ink2);line-height:1.5}
+.gstat b{color:var(--cream)}
+.gstat .gdot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--ink3)}
+.gstat[data-s=ok] .gdot{background:var(--good);box-shadow:0 0 8px var(--good)}.gstat[data-s=err] .gdot{background:var(--bad)}
+.gstat>div{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:12px}
 .kpi{padding:20px 22px;overflow:hidden}
 .kpi .ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:17px;line-height:1;margin-bottom:12px}
 .kpi .l{font-size:12px;color:var(--ink2);font-weight:700}
@@ -342,7 +347,7 @@ footer .big{font-family:var(--display);font-weight:900;font-size:clamp(40px,10vw
   section.block{padding:96px 16px}
   #argo .grid{grid-template-columns:1fr;gap:34px}
   .argo-planet{max-width:330px}
-  .kpis{grid-template-columns:repeat(2,1fr);gap:10px}
+  .kpis{grid-template-columns:repeat(2,1fr);gap:10px}.gstat{flex-wrap:wrap}
   .kpi{padding:16px}.kpi .v{font-size:19px}
   .grid2,.mail-grid{grid-template-columns:1fr}
   .row-head{padding:16px}.row-head .m{display:none}.row-body .in{padding:0 16px 18px}
@@ -382,7 +387,7 @@ footer .big{font-family:var(--display);font-weight:900;font-size:clamp(40px,10vw
 <section id="hero">
   <div class="hero-stick">
     <canvas id="heroCv"></canvas>
-    <div class="side-tags"><span class="tag2"><i></i>SERVER ONLINE</span><span class="tag2" id="tagPilots">POCKET UNIVERSE</span></div>
+    <div class="side-tags"><span class="tag2"><i></i>WORLD 01 · ARGO</span><span class="tag2" id="tagPilots">POCKET UNIVERSE</span></div>
     <div class="hero-brand" id="heroBrand">
       <div class="k">POCKET UNIVERSE — 001</div>
       <h1 id="brandH"><span class="l l1">S’s</span><span class="l l2">Pocket</span><span class="l l3 grad-text">worlds</span></h1>
@@ -467,6 +472,7 @@ footer .big{font-family:var(--display);font-weight:900;font-size:clamp(40px,10vw
 <section class="block dev-only" id="dash">
   <div class="wrap">
     <div class="sec-head reveal"><span class="dev-badge">🔐 개발자 전용</span><h2 class="cream" data-scr>대시보드</h2><p id="dashTime"></p></div>
+    <div class="stitch gstat" id="gameStatus" data-s="off"><span class="gdot"></span><div id="gStatusText"></div><button class="ghost sm" id="gRetry">다시 확인</button></div>
     <div class="kpis" id="kpis"></div>
     <div class="grid2">
       <div class="stitch"><div class="card-h"><h3>최근 14일 매출</h3><span>단위 원</span></div>
@@ -526,8 +532,8 @@ footer .big{font-family:var(--display);font-weight:900;font-size:clamp(40px,10vw
     <button class="x" data-close>✕</button>
     <img class="mini" data-sprite="earth" alt="">
     <h3 class="cream">로그인</h3><p class="sub">주머니를 열고 들어오세요.</p>
-    <div class="field"><label>아이디</label><input class="inp" id="liId" autocomplete="username"></div>
-    <div class="field"><label>비밀번호</label><input class="inp" id="liPw" type="password" autocomplete="current-password"></div>
+    <div class="field"><label>아이디</label><input class="inp" id="liId" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+    <div class="field"><label>비밀번호</label><input class="inp" id="liPw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
     <div class="hint err" id="liErr"></div>
     <button class="burlap full" id="liBtn">로그인</button>
     <div class="divider">또는</div>
@@ -552,10 +558,10 @@ footer .big{font-family:var(--display);font-weight:900;font-size:clamp(40px,10vw
       <div class="row" id="codeRow" style="margin-top:8px;display:none"><input class="inp" id="suCode" maxlength="6" inputmode="numeric" placeholder="인증코드 6자리"><button class="ghost" id="verifyCode" style="flex:none">확인 <span class="timer" id="codeTimer"></span></button></div>
       <div class="hint" id="hContact"></div></div>
     <div class="field"><label>아이디</label>
-      <div class="row"><input class="inp" id="suId" maxlength="16" placeholder="영문 소문자·숫자 4~16자" autocomplete="username"><button class="ghost" id="dupCheck" style="flex:none">중복 확인</button></div>
+      <div class="row"><input class="inp" id="suId" maxlength="16" placeholder="영문 소문자·숫자 4~16자" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"><button class="ghost" id="dupCheck" style="flex:none">중복 확인</button></div>
       <div class="hint" id="hId"></div></div>
-    <div class="field"><label>비밀번호</label><input class="inp" id="suPw" type="password" placeholder="영문+숫자 8자 이상" autocomplete="new-password"><div class="hint" id="hPw"></div></div>
-    <div class="field"><label>비밀번호 확인</label><input class="inp" id="suPw2" type="password" autocomplete="new-password"><div class="hint" id="hPw2"></div></div>
+    <div class="field"><label>비밀번호</label><input class="inp" id="suPw" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="영문+숫자 8자 이상" autocomplete="new-password"><div class="hint" id="hPw"></div></div>
+    <div class="field"><label>비밀번호 확인</label><input class="inp" id="suPw2" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password"><div class="hint" id="hPw2"></div></div>
     <label class="check" style="margin:4px 0 18px"><input type="checkbox" id="suAgree"> 이용약관·개인정보 수집에 동의해요 (필수)</label>
     <button class="burlap full" id="suBtn">가입하기</button>
     <div class="sheet-foot">이미 계정이 있나요? <a data-open="mLogin">로그인</a></div>
@@ -602,8 +608,8 @@ footer .big{font-family:var(--display);font-weight:900;font-size:clamp(40px,10vw
     <img class="mini" data-sprite="gas" alt="">
     <h3 class="cream" style="font-size:26px">비밀번호 바꾸기</h3>
     <p class="sub">개발자 계정으로 처음 들어왔어요. 계속하려면 비밀번호와 2차 비밀번호를 새로 정해 주세요.</p>
-    <div class="field"><label>새 비밀번호</label><input class="inp" id="cPw" type="password" autocomplete="new-password" placeholder="영문·숫자·특수문자 섞어 10자 이상"><div class="hint" id="hcPw"></div></div>
-    <div class="field"><label>새 비밀번호 확인</label><input class="inp" id="cPw2" type="password" autocomplete="new-password"><div class="hint" id="hcPw2"></div></div>
+    <div class="field"><label>새 비밀번호</label><input class="inp" id="cPw" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password" placeholder="영문·숫자·특수문자 섞어 10자 이상"><div class="hint" id="hcPw"></div></div>
+    <div class="field"><label>새 비밀번호 확인</label><input class="inp" id="cPw2" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password"><div class="hint" id="hcPw2"></div></div>
     <div class="field"><label>새 2차 비밀번호 (숫자 6자리)</label><input class="inp" id="cOtp" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><div class="hint" id="hcOtp"></div></div>
     <div class="field"><label>새 2차 비밀번호 확인</label><input class="inp" id="cOtp2" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><div class="hint" id="hcOtp2"></div></div>
     <div class="row" style="margin-top:6px"><button class="ghost" id="cCancel" style="flex:1">나중에 (로그인 취소)</button><button class="burlap" id="cSave" style="flex:1.3">바꾸고 들어가기</button></div>
@@ -623,6 +629,8 @@ const CONFIG={
     pwHash:'319648dae0e24ad1a59f93ffa161c6cce0478c7fb155e342c5e56c46c65df6e5',
     otpHash:'8ca18523545db4e0264577a9d277b8cf032fe5743a95de4ab4fec927a2c560c2'},
   SALT:'argo::', CODE_TTL:180, OTP_MAX_TRY:5, OTP_LOCK_MIN:5,
+  GAME_API:'',                  // 게임 서버 관리 API 주소 (예: https://api.argo-game.com). 비우면 '연결 전'으로 표시
+  IDLE_MINUTES:30,              // 이 시간 동안 아무 동작이 없으면 자동 로그아웃
   MAIL_ACTIVE_DAYS:10,          // 메일 대상: 최근 N일 안에 접속한 플레이어
   /* 게임에 들어 있는 아이템 목록 — 실제 아이템 코드(id)로 바꿔 주세요 */
   ITEMS:[
@@ -675,33 +683,28 @@ function toast(msg,type='info',ms=3800){const t=document.createElement('div');t.
 function hint(id,msg,cls){const h=$(id);h.textContent=msg;h.className='hint '+(cls||'')}
 
 /* ---------- 처음 데이터 ---------- */
-if(!store.get('notices'))store.set('notices',[
-  {id:1,cat:'pin',title:'ARGO 오픈 베타가 시작됐어요',body:'파일럿 여러분, 반가워요!\n주머니에서 꺼낸 첫 번째 세계 ARGO의 문이 열렸어요.\n\n· 베타 기간에 결제한 금액은 정식 오픈 때 150%로 돌려드려요.',at:Date.now()-86400e3*6},
-  {id:2,cat:'up',title:'1.0.3 업데이트 — 본거지 4단계 외형',body:'· 본거지 Lv.13부터 새 외형이 열려요.\n· 챔피언 카드 등급 표시를 더 잘 보이게 바꿨어요.\n· 일부 기기에서 자원 숫자가 겹치던 문제를 고쳤어요.',at:Date.now()-86400e3*3},
-  {id:3,cat:'ev',title:'첫 착륙 기념 7일 출석 이벤트',body:'7일 동안 접속하면 희귀 챔피언 카드 1장을 드려요.',at:Date.now()-86400e3},
-  {id:4,cat:'gen',title:'매주 수요일 오전 정기 점검',body:'매주 수요일 오전 6시~8시에 점검해요.\n점검이 끝나면 우편함으로 보상을 보내 드려요.',at:Date.now()-3600e3*5}]);
-if(!store.get('qna'))store.set('qna',[
-  {id:1,cat:'결제',title:'결제했는데 크레딧이 안 들어왔어요',body:'어제 저녁 9,900원 패키지를 샀는데 크레딧이 들어오지 않았어요.',author:'pilot_kim',secret:false,at:Date.now()-86400e3*2,answer:{body:'결제 서버가 늦어져 빠졌던 크레딧을 우편함으로 보내 드렸어요. 불편을 드려 죄송해요.',at:Date.now()-86400e3*1.5}},
-  {id:2,cat:'버그 신고',title:'본거지 업그레이드 중 화면이 멈춰요',body:'Lv.12 → 13 업그레이드 버튼을 누르면 화면이 멈춰요.',author:'scrapper99',secret:false,at:Date.now()-3600e3*7,answer:null},
-  {id:3,cat:'계정·로그인',title:'계정을 옮기고 싶어요',body:'휴대폰을 바꿨는데 계정을 옮기는 방법이 궁금해요.',author:'moonwalker',secret:true,at:Date.now()-3600e3*2,answer:null}]);
+/* 예시 공지·질문은 쓰지 않아요 — 예전에 들어간 예시가 있으면 지워요 */
+(()=>{const seedN=['ARGO 오픈 베타가 시작됐어요','1.0.3 업데이트 — 본거지 4단계 외형','첫 착륙 기념 7일 출석 이벤트','매주 수요일 오전 정기 점검'],seedQ=['결제했는데 크레딧이 안 들어왔어요','본거지 업그레이드 중 화면이 멈춰요','계정을 옮기고 싶어요'];
+  store.set('notices',store.get('notices',[]).filter(n=>!(n.id<=4&&seedN.includes(n.title))));store.set('qna',store.get('qna',[]).filter(q=>!(q.id<=3&&seedQ.includes(q.title))))})();
 if(!store.get('users'))store.set('users',[]);
 if(!store.get('mails'))store.set('mails',[]);
 
 /* ---------- 데모 게임 데이터 (실서비스: 게임 서버 API) ---------- */
-function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const R=rng(20261209);
-const SERVERS=[{id:'ARGO-1',name:'아르고 1서버',region:'서울',cap:3000},{id:'ARGO-2',name:'아르고 2서버',region:'서울',cap:3000},
-  {id:'ARGO-3',name:'아르고 3서버',region:'도쿄',cap:2500},{id:'ARGO-4',name:'아르고 4서버',region:'싱가포르',cap:2000}];
-const NA=['붉은','고철','은하','폭풍','유령','강철','별빛','심해','황야','달빛','녹슨','모래'],NB=['개척자','파일럿','수집가','함장','방랑자','기술자','사냥꾼','여우','매','용병','선장','토끼'];
-const PLAYERS=Array.from({length:236},(_,i)=>{const srv=SERVERS[Math.floor(R()*4)];const pay=R()<.38?Math.round(R()*R()*48)*9900:0;const online=R()<.3;
-  return{uid:'U'+(100231+i),nick:NA[Math.floor(R()*12)]+NB[Math.floor(R()*12)]+Math.floor(R()*999),srv:srv.id,lv:1+Math.floor(R()*R()*30),pay,
-    hours:Math.round((R()*R()*420+1)*10)/10,online,last:online?Date.now():Date.now()-Math.floor(R()*R()*86400e3*40)}});
-const PRODUCTS=[['크레딧 소형 팩',1100],['크레딧 중형 팩',4900],['크레딧 대형 팩',9900],['스타터 패키지',3300],['월간 보급 카드',5500],['레전드 챔피언 상자',29000],['본거지 외형 패키지',19000]];
-const PAYMENTS=[];PLAYERS.filter(p=>p.pay>0).forEach(p=>{let left=p.pay;while(left>0){const pr=PRODUCTS[Math.floor(R()*PRODUCTS.length)],amt=Math.min(left,pr[1]);
-  PAYMENTS.push({at:Date.now()-Math.floor(R()*86400e3*28),nick:p.nick,srv:p.srv,item:pr[0],amt,method:['카드','카카오페이','Google Play','App Store'][Math.floor(R()*4)]});left-=pr[1]}});
-PAYMENTS.sort((a,b)=>b.at-a.at);
-function serverLive(){return SERVERS.map((s,i)=>{const ccu=PLAYERS.filter(p=>p.online&&p.srv===s.id).length*12+Math.floor(Math.random()*40),load=ccu/s.cap;
-  return{...s,ccu,load,status:load>.8?'busy':'ok',ping:18+i*14+Math.floor(Math.random()*9),cpu:Math.round(30+load*55+Math.random()*8),mem:Math.round(40+load*40+Math.random()*6),uptime:(99.2+Math.random()*.79).toFixed(2),ver:'1.0.3'}})}
+/* ---------- 게임 데이터 — 게임 서버 API에서만 받아와요 (지어낸 숫자는 쓰지 않아요) ----------
+   CONFIG.GAME_API 에 게임 서버 주소를 넣으면 아래 3곳에서 읽어요.
+   GET  /admin/servers   → [{id,name,region,cap,ccu,status:'ok'|'busy'|'down',ping,cpu,mem,uptime,ver}]
+   GET  /admin/players   → [{uid,nick,srv,lv,pay,hours,online,last}]   (pay=누적 결제 원, hours=누적 플레이 시간, last=마지막 접속 시각 ms)
+   GET  /admin/payments  → [{at,nick,srv,item,amt,method}]
+   POST /admin/mail/broadcast  {title,body,items:[{id,qty}],expireDays,activeWithinDays} → {count, servers:[{id,count}]}
+   ※ 이 API는 서버 쪽에서 개발자 로그인(세션)으로 막아야 해요. 페이지 안에 비밀 키를 넣지 마세요. */
+let SERVERS=[],PLAYERS=[],PAYMENTS=[],GAME={ok:false,err:'',at:0};
+async function api(path,opt={}){if(!CONFIG.GAME_API)throw new Error('NO_API');
+  const r=await fetch(CONFIG.GAME_API.replace(/\/$/,'')+path,{credentials:'include',...opt,headers:{'Content-Type':'application/json',...(opt.headers||{})}});
+  if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function loadGame(){if(!CONFIG.GAME_API){GAME={ok:false,err:'NO_API',at:Date.now()};SERVERS=[];PLAYERS=[];PAYMENTS=[];return}
+  try{const [sv,pl,py]=await Promise.all([api('/admin/servers'),api('/admin/players'),api('/admin/payments')]);
+    SERVERS=Array.isArray(sv)?sv:[];PLAYERS=Array.isArray(pl)?pl:[];PAYMENTS=(Array.isArray(py)?py:[]).sort((a,b)=>b.at-a.at);GAME={ok:true,err:'',at:Date.now()}}
+  catch(e){GAME={ok:false,err:String(e.message||e),at:Date.now()}}}
 const activeTargets=()=>PLAYERS.filter(p=>Date.now()-p.last<=CONFIG.MAIL_ACTIVE_DAYS*86400e3);
 
 
@@ -906,7 +909,7 @@ function renderAuth(){
   const items=[['notice','공지사항'],['qna','Q&A']];if(dev)items.push(['dash','대시보드'],['mail','메일 작성']);
   $('#menuList').innerHTML=items.map(([id,n],i)=>`<li><a href="#${id}" data-go><span class="no">0${i+1}</span>${n}${i>1?'<span class="lock">DEV</span>':''}</a></li>`).join('');
   $('#menuFoot').innerHTML=u?`<button class="ghost sm" id="logoutBtn">로그아웃</button>`:`<button class="burlap sm" data-open="mLogin">로그인</button><button class="ghost sm" data-open="mSignup">회원가입</button>`;
-  if(u)$('#logoutBtn').onclick=()=>{sess.del('user');sess.del('dev2fa');closeMenu();toast('로그아웃했어요.');renderAuth();renderNotices();renderQna()};
+  if(u)$('#logoutBtn').onclick=()=>{closeMenu();doLogout('로그아웃했어요.')};
   if(dev)Dash.open();
 }
 function openMenu(){document.body.classList.add('menu-open');$('#menuBtn').setAttribute('aria-expanded','true');$('#menu').setAttribute('aria-hidden','false')}
@@ -969,16 +972,17 @@ $('#qSubmit').onclick=()=>{const t=$('#qTitle').value.trim(),b=$('#qBody').value
 /* =========================================================
    로그인 · 2차 비밀번호
    ========================================================= */
-function login(){const id=$('#liId').value.trim(),pw=$('#liPw').value;$('#liErr').textContent='';
+function login(){const id=$('#liId').value.trim().toLowerCase(),pw=$('#liPw').value;$('#liErr').textContent='';
+  if(/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(id+pw)){$('#liErr').textContent='한글이 들어갔어요. 키보드를 영문으로 바꿔서 입력해 주세요.';return}
   if(!id||!pw){$('#liErr').textContent='아이디와 비밀번호를 입력하세요.';return}
   if(id===CONFIG.DEV.id){if(H(pw)!==devCred().pwHash){$('#liErr').textContent='아이디 또는 비밀번호가 맞지 않아요.';return}
     $('#mLogin').classList.remove('on');
     askOtp('개발자 계정이에요. 2차 비밀번호 6자리를 입력하세요.',()=>{$('#liPw').value='';
-      const enter=()=>{sess.set('user',{id:CONFIG.DEV.id,name:'개발자',role:'dev'});sess.set('dev2fa',true);
+      const enter=()=>{sess.set('user',{id:CONFIG.DEV.id,name:'개발자',role:'dev'});sess.set('dev2fa',true);sess.set('lastActive',Date.now());
         toast('개발자로 들어왔어요. MENU에서 대시보드·메일 작성을 열 수 있어요.','ok',5000);renderAuth();renderNotices();renderQna();setTimeout(()=>location.hash='#dash',300)};
       if(devCred().changed)enter();else openChange(enter)});return}
   const u=store.get('users',[]).find(x=>x.id===id);if(!u||u.pw!==H(id+':'+pw)){$('#liErr').textContent='아이디 또는 비밀번호가 맞지 않아요.';return}
-  sess.set('user',{id:u.id,name:u.name,role:'user'});$('#mLogin').classList.remove('on');$('#liPw').value='';toast(`${esc(u.name)}님, 어서 오세요!`,'ok');renderAuth();renderQna()}
+  sess.set('lastActive',Date.now());sess.set('user',{id:u.id,name:u.name,role:'user'});$('#mLogin').classList.remove('on');$('#liPw').value='';toast(`${esc(u.name)}님, 어서 오세요!`,'ok');renderAuth();renderQna()}
 $('#liBtn').onclick=login;$('#liPw').onkeydown=e=>{if(e.key==='Enter')login()};
 
 let otpCb=null;
@@ -1060,14 +1064,14 @@ $('#suBtn').onclick=()=>{const name=$('#suName').value.trim(),birth=$('#suBirth'
   if(!$('#suAgree').checked){toast('약관에 동의해 주세요.','err');bad=true}
   if(bad)return;const users=store.get('users',[]),id=su.idOk;
   users.push({id,name,birth,[su.mode]:su.to,pw:H(id+':'+$('#suPw').value),via:'local',at:Date.now()});store.set('users',users);
-  sess.set('user',{id,name,role:'user'});$('#mSignup').classList.remove('on');toast(`가입했어요! ${esc(name)}님, 주머니 속 세계에 오신 걸 환영해요.`,'ok',5000);renderAuth();renderQna();location.hash='#qna'};
+  sess.set('lastActive',Date.now());sess.set('user',{id,name,role:'user'});$('#mSignup').classList.remove('on');toast(`가입했어요! ${esc(name)}님, 주머니 속 세계에 오신 걸 환영해요.`,'ok',5000);renderAuth();renderQna();location.hash='#qna'};
 
 /* ---------- Google ---------- */
 function googleDone(email,name){const users=store.get('users',[]);let u=users.find(x=>x.google===email);
   if(!u){const base=email.split('@')[0].toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12)||'pilot';let id=base,n=1;while(id===CONFIG.DEV.id||users.some(x=>x.id===id))id=base+(n++);
     u={id,name,google:email,email,via:'google',at:Date.now()};users.push(u);store.set('users',users);toast(`Google 계정으로 가입했어요. 아이디: <b>${esc(id)}</b>`,'ok',6000)}
   else toast(`${esc(u.name)}님, 다시 오셨네요!`,'ok');
-  sess.set('user',{id:u.id,name:u.name,role:'user'});$$('.modal').forEach(m=>m.classList.remove('on'));renderAuth();renderQna()}
+  sess.set('lastActive',Date.now());sess.set('user',{id:u.id,name:u.name,role:'user'});$$('.modal').forEach(m=>m.classList.remove('on'));renderAuth();renderQna()}
 const parseJwt=t=>{try{return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){return null}};
 $$('[data-google]').forEach(b=>b.onclick=()=>{if(CONFIG.GOOGLE_CLIENT_ID&&window.google&&google.accounts){google.accounts.id.prompt();return}
   $$('.modal').forEach(m=>m.classList.remove('on'));$('#gEmail').value='';$('#gName').value='';openModal('mGoogle')});
@@ -1078,58 +1082,74 @@ if(CONFIG.GOOGLE_CLIENT_ID){const s=document.createElement('script');s.src='http
 /* =========================================================
    대시보드 · 메일 작성 (개발자)
    ========================================================= */
-const Dash={inited:false,plPage:0,plSort:['last',-1],payPage:0,live:null,iv:null,picked:{},
-  open(){if(!this.inited){this.init();this.inited=true}this.refresh();clearInterval(this.iv);this.iv=setInterval(()=>{if(isDev())this.refresh(true)},10000)},
+const Dash={inited:false,plPage:0,plSort:['last',-1],payPage:0,iv:null,picked:{},busy:false,
+  async open(){if(!this.inited){this.init();this.inited=true}this.render();await this.reload();clearInterval(this.iv);this.iv=setInterval(()=>{if(isDev())this.reload()},60000)},
+  async reload(){await loadGame();if(isDev())this.render()},
   init(){
-    $('#plSrv').innerHTML='<option value="">전체 서버</option>'+SERVERS.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
     ['#plSearch','#plSrv','#plOnline'].forEach(s=>$(s).addEventListener('input',()=>{this.plPage=0;this.players()}));
     $('#paySearch').oninput=()=>{this.payPage=0;this.payments()};
     $$('#dTabs button').forEach(b=>b.onclick=()=>{$$('#dTabs button').forEach(x=>x.classList.toggle('on',x===b));$('#tabPl').style.display=b.dataset.t==='pl'?'':'none';$('#tabPay').style.display=b.dataset.t==='pay'?'':'none'});
     $('#itemGrid').innerHTML=CONFIG.ITEMS.map(it=>`<button class="item" data-id="${it.id}"><span class="q"></span><span class="ci" style="background:${it.bg}">${it.ic}</span><span class="nm">${it.n}</span></button>`).join('');
     $$('#itemGrid .item').forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(this.picked[id])delete this.picked[id];else this.picked[id]=id.startsWith('card')||id.startsWith('boost')?1:100;this.pickedUI()});
     ['#mTitle','#mBody','#mExp'].forEach(s=>$(s).addEventListener('input',()=>this.preview()));
-    $('#mSend').onclick=()=>this.send();
+    $('#mSend').onclick=()=>this.send();$('#gRetry').onclick=()=>{toast('게임 서버를 다시 확인하고 있어요…');this.reload()};
     this.pickedUI();
   },
-  refresh(soft){this.live=serverLive();this.kpis();this.servers();if(!soft){this.chart();this.players();this.payments();this.mailHist()}this.targets()},
-  kpis(){const total=PLAYERS.length,ccu=this.live.reduce((a,s)=>a+s.ccu,0),m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);
-    const month=PAYMENTS.filter(p=>p.at>=m0).reduce((a,p)=>a+p.amt,0),avg=PLAYERS.reduce((a,p)=>a+p.hours,0)/total,payers=PLAYERS.filter(p=>p.pay>0).length,wait=store.get('qna',[]).filter(q=>!q.answer).length;
-    $('#dashTime').textContent='기준 '+dtstr(Date.now())+' · 10초마다 새로고침';
-    $('#kpis').innerHTML=[['🧑‍🚀','#2a5f8f','전체 플레이어',fmt(total)+'명',`웹 회원 ${store.get('users',[]).length}명`],['🛰️','#2f6b4e','지금 접속',fmt(ccu)+'명',`${this.live.length}개 서버 합계`],
-      ['💰','#9a6a12','이번 달 매출','₩'+fmt(month),`결제한 플레이어 ${payers}명`],['⏳','#5a3f8f','평균 플레이 시간',avg.toFixed(1)+'시간',`답변 기다리는 질문 ${wait}개`]]
+  render(){this.status();this.kpis();this.servers();this.chart();this.players();this.payments();this.mailHist();this.targets()},
+  status(){const el=$('#gameStatus'),t=$('#gStatusText');
+    if(GAME.ok){el.dataset.s='ok';t.innerHTML=`<b>게임 서버 연결됨</b> · ${dtstr(GAME.at)}에 받은 자료예요 (1분마다 새로 받아요)`}
+    else if(GAME.err==='NO_API'){el.dataset.s='off';t.innerHTML='<b>게임 서버 연결 전</b> · 아직 게임 서버 주소가 없어서 플레이어·결제·서버 자료를 보여 드릴 수 없어요. 지어낸 숫자는 보여 주지 않아요.'}
+    else{el.dataset.s='err';t.innerHTML=`<b>게임 서버에 연결하지 못했어요</b> · ${esc(GAME.err)} · ${GAME.at?dtstr(GAME.at):''}`}
+    $('#dashTime').textContent=GAME.ok?'게임 서버에서 받은 실제 자료만 보여 줘요':'게임 서버가 연결되면 실제 자료가 여기에 나와요';
+    $('#plSrv').innerHTML='<option value="">전체 서버</option>'+SERVERS.map(s=>`<option value="${esc(s.id)}">${esc(s.name||s.id)}</option>`).join('')},
+  kpis(){const wait=store.get('qna',[]).filter(q=>!q.answer).length,ok=GAME.ok,no='게임 서버 연결 필요';
+    let total='—',ccu='—',month='—',avg='—',d1=no,d2=no,d3=no,d4=no;
+    if(ok){const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);total=fmt(PLAYERS.length)+'명';d1=`결제한 플레이어 ${fmt(PLAYERS.filter(p=>p.pay>0).length)}명`;
+      ccu=fmt(SERVERS.reduce((a,s)=>a+(+s.ccu||0),0))+'명';d2=`${SERVERS.length}개 서버 합계`;
+      month='₩'+fmt(PAYMENTS.filter(p=>p.at>=+m0).reduce((a,p)=>a+(+p.amt||0),0));d3=`이번 달 결제 ${fmt(PAYMENTS.filter(p=>p.at>=+m0).length)}건`;
+      avg=PLAYERS.length?(PLAYERS.reduce((a,p)=>a+(+p.hours||0),0)/PLAYERS.length).toFixed(1)+'시간':'—';d4='플레이어 1명 누적 평균'}
+    $('#kpis').innerHTML=[['🧑‍🚀','#2a5f8f','전체 플레이어',total,d1],['🛰️','#2f6b4e','지금 접속',ccu,d2],['💰','#9a6a12','이번 달 매출',month,d3],['⏳','#5a3f8f','평균 플레이 시간',avg,d4],['💬','#8a3b4a','답변 기다리는 질문',fmt(wait)+'개','이 페이지의 Q&A']]
       .map(k=>`<div class="stitch kpi"><div class="ic" style="background:${k[1]}">${k[0]}</div><div class="l">${k[2]}</div><div class="v">${k[3]}</div><div class="d">${k[4]}</div></div>`).join('')},
-  st(s){const m={ok:['st-ok','정상'],busy:['st-busy','혼잡'],down:['st-down','점검']}[s];return`<span class="status ${m[0]}"><i></i>${m[1]}</span>`},
-  servers(){$('#srvSum').textContent='접속 '+fmt(this.live.reduce((a,s)=>a+s.ccu,0))+'명';
-    $('#srvList').innerHTML=this.live.map(s=>`<div class="srv"><span class="n">${s.name}</span><div class="bar"><i style="width:${Math.min(100,s.load*100)}%"></i></div>${this.st(s.status)}
-      <div class="meta"><span>${s.region}</span><span>${fmt(s.ccu)}/${fmt(s.cap)}명</span><span>${s.ping}ms</span><span>CPU ${s.cpu}%</span><span>메모리 ${s.mem}%</span><span>가동 ${s.uptime}%</span></div></div>`).join('')},
-  chart(){const days=14,day=86400e3,t0=new Date();t0.setHours(0,0,0,0);
-    const data=Array.from({length:days},(_,i)=>{const s=+t0-(days-1-i)*day;return{d:new Date(s),v:PAYMENTS.filter(p=>p.at>=s&&p.at<s+day).reduce((a,p)=>a+p.amt,0)}});
-    const svg=$('#revSvg'),W=svg.clientWidth||600,Hh=220,pl=44,pb=24,pt=12,max=Math.max(...data.map(d=>d.v),1),nice=Math.ceil(max/40000)*40000||40000,bw=(W-pl)/days,y=v=>pt+(Hh-pt-pb)*(1-v/nice);
+  st(s){const m={ok:['st-ok','정상'],busy:['st-busy','혼잡'],down:['st-down','점검']}[s]||['st-down',esc(s||'알 수 없음')];return`<span class="status ${m[0]}"><i></i>${m[1]}</span>`},
+  servers(){if(!GAME.ok||!SERVERS.length){$('#srvSum').textContent='';$('#srvList').innerHTML=`<div class="empty" style="padding:26px 10px">${GAME.ok?'게임 서버가 보낸 서버 목록이 비어 있어요.':'게임 서버가 연결되면 서버별 접속자·응답 속도·상태가 나와요.'}</div>`;return}
+    $('#srvSum').textContent='접속 '+fmt(SERVERS.reduce((a,s)=>a+(+s.ccu||0),0))+'명';
+    $('#srvList').innerHTML=SERVERS.map(s=>{const load=s.cap?(+s.ccu||0)/s.cap:0;const m=[s.region,s.cap!=null?`${fmt(s.ccu||0)}/${fmt(s.cap)}명`:`${fmt(s.ccu||0)}명`,s.ping!=null?s.ping+'ms':null,s.cpu!=null?'CPU '+s.cpu+'%':null,s.mem!=null?'메모리 '+s.mem+'%':null,s.uptime!=null?'가동 '+s.uptime+'%':null,s.ver?'v'+s.ver:null].filter(Boolean);
+      return`<div class="srv"><span class="n">${esc(s.name||s.id)}</span><div class="bar"><i style="width:${Math.min(100,load*100)}%"></i></div>${this.st(s.status)}<div class="meta">${m.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`}).join('')},
+  chart(){const svg=$('#revSvg'),tip=$('#revTip');
+    if(!GAME.ok){svg.innerHTML='';svg.setAttribute('viewBox','0 0 600 220');svg.innerHTML='<text x="300" y="115" fill="#7983b4" font-size="13" text-anchor="middle">게임 서버가 연결되면 일별 매출이 나와요</text>';return}
+    const days=14,day=86400e3,t0=new Date();t0.setHours(0,0,0,0);
+    const data=Array.from({length:days},(_,i)=>{const s=+t0-(days-1-i)*day;return{d:new Date(s),v:PAYMENTS.filter(p=>p.at>=s&&p.at<s+day).reduce((a,p)=>a+(+p.amt||0),0)}});
+    const W=svg.clientWidth||600,Hh=220,pl=44,pb=24,pt=12,max=Math.max(...data.map(d=>d.v),1),nice=Math.ceil(max/40000)*40000||40000,bw=(W-pl)/days,y=v=>pt+(Hh-pt-pb)*(1-v/nice);
     let g='';for(let k=0;k<=4;k++){const v=nice*k/4,yy=y(v);g+=`<line x1="${pl}" x2="${W}" y1="${yy}" y2="${yy}" stroke="rgba(246,233,184,${k?.08:.25})" ${k?'stroke-dasharray="3 5"':''}/><text x="${pl-8}" y="${yy+4}" fill="#7c86b8" font-size="10" text-anchor="end">${v?v/10000+'만':0}</text>`}
     const bars=data.map((d,i)=>{const x=pl+i*bw+bw*.22,w=bw*.56,top=y(d.v),h=Hh-pb-top,r=Math.min(4,w/2,h);
       const path=h>0?`M${x},${Hh-pb}V${top+r}Q${x},${top} ${x+r},${top}H${x+w-r}Q${x+w},${top} ${x+w},${top+r}V${Hh-pb}Z`:'';
       return`<path d="${path}" fill="#ffd46b" opacity=".9"/><rect x="${pl+i*bw}" y="${pt}" width="${bw}" height="${Hh-pt-pb}" fill="transparent" data-i="${i}"/>
         ${i%2===0?`<text x="${x+w/2}" y="${Hh-6}" fill="#7c86b8" font-size="10" text-anchor="middle">${d.d.getMonth()+1}/${d.d.getDate()}</text>`:''}`}).join('');
-    svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.innerHTML=g+bars;const tip=$('#revTip');
+    svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.innerHTML=g+bars;
     svg.querySelectorAll('rect[data-i]').forEach(r=>{r.onpointerenter=()=>{const d=data[+r.dataset.i],bx=r.getBBox(),sc=svg.clientWidth/W;
       tip.innerHTML=`${d.d.getMonth()+1}월 ${d.d.getDate()}일<b>₩${fmt(d.v)}</b>`;tip.style.left=(22+(bx.x+bx.width/2)*sc)+'px';tip.style.top=(12+y(d.v)*sc)+'px';tip.style.opacity=1};r.onpointerleave=()=>tip.style.opacity=0})},
   players(){const kw=$('#plSearch').value.trim(),srv=$('#plSrv').value,on=$('#plOnline').checked,[k,dir]=this.plSort;
-    const list=PLAYERS.filter(p=>(!kw||p.nick.includes(kw)||p.uid.toLowerCase().includes(kw.toLowerCase()))&&(!srv||p.srv===srv)&&(!on||p.online)).sort((a,b)=>(typeof a[k]==='string'?a[k].localeCompare(b[k]):a[k]-b[k])*dir);
+    const list=PLAYERS.filter(p=>(!kw||String(p.nick).includes(kw)||String(p.uid).toLowerCase().includes(kw.toLowerCase()))&&(!srv||p.srv===srv)&&(!on||p.online)).sort((a,b)=>(typeof a[k]==='string'?a[k].localeCompare(b[k]):(a[k]||0)-(b[k]||0))*dir);
     const per=12,pages=Math.max(1,Math.ceil(list.length/per));this.plPage=Math.min(this.plPage,pages-1);
     const th=(key,label,num)=>`<th class="${num?'num':''}" data-k="${key}">${label}${k===key?(dir>0?' ▲':' ▼'):''}</th>`;
+    const empty=`<tr><td colspan="7" class="empty" style="white-space:normal">${GAME.ok?'조건에 맞는 플레이어가 없어요.':'게임 서버가 연결되면 플레이어 닉네임·결제·플레이 시간이 나와요.'}</td></tr>`;
     $('#plTbl').innerHTML=`<thead><tr>${th('nick','닉네임')}${th('uid','계정 ID')}${th('srv','서버')}${th('lv','본거지 Lv',1)}${th('pay','누적 결제',1)}${th('hours','플레이 시간',1)}${th('last','마지막 접속')}</tr></thead><tbody>
-      ${list.slice(this.plPage*per,(this.plPage+1)*per).map(p=>`<tr><td><span class="${p.online?'on-dot':'off-dot'}"></span>${esc(p.nick)}</td><td>${p.uid}</td><td>${p.srv}</td><td class="num">${p.lv}</td><td class="num">${p.pay?'₩'+fmt(p.pay):'—'}</td><td class="num">${p.hours}h</td><td>${p.online?'접속 중':dtstr(p.last)}</td></tr>`).join('')}</tbody>`;
+      ${list.length?list.slice(this.plPage*per,(this.plPage+1)*per).map(p=>`<tr><td><span class="${p.online?'on-dot':'off-dot'}"></span>${esc(p.nick)}</td><td>${esc(p.uid)}</td><td>${esc(p.srv)}</td><td class="num">${esc(p.lv??'—')}</td><td class="num">${p.pay?'₩'+fmt(p.pay):'—'}</td><td class="num">${p.hours!=null?esc(p.hours)+'h':'—'}</td><td>${p.online?'접속 중':p.last?dtstr(p.last):'—'}</td></tr>`).join(''):empty}</tbody>`;
     $$('#plTbl th[data-k]').forEach(t=>t.onclick=()=>{const kk=t.dataset.k;this.plSort=[kk,this.plSort[0]===kk?-this.plSort[1]:-1];this.players()});
-    this.pager('#plPager',this.plPage,pages,list.length+'명',d=>{this.plPage+=d;this.players()})},
-  payments(){const kw=$('#paySearch').value.trim(),list=PAYMENTS.filter(p=>!kw||p.nick.includes(kw)||p.item.includes(kw)),per=12,pages=Math.max(1,Math.ceil(list.length/per));this.payPage=Math.min(this.payPage,pages-1);
-    $('#paySum').textContent=`${fmt(list.length)}건 · ₩${fmt(list.reduce((a,p)=>a+p.amt,0))}`;
-    $('#payTbl').innerHTML=`<thead><tr><th>결제 시각</th><th>닉네임</th><th>서버</th><th>상품</th><th>수단</th><th class="num">금액</th></tr></thead><tbody>${list.slice(this.payPage*per,(this.payPage+1)*per).map(p=>`<tr><td>${dtstr(p.at)}</td><td>${esc(p.nick)}</td><td>${p.srv}</td><td>${p.item}</td><td>${p.method}</td><td class="num">₩${fmt(p.amt)}</td></tr>`).join('')}</tbody>`;
+    this.pager('#plPager',this.plPage,pages,fmt(list.length)+'명',d=>{this.plPage+=d;this.players()})},
+  payments(){const kw=$('#paySearch').value.trim(),list=PAYMENTS.filter(p=>!kw||String(p.nick).includes(kw)||String(p.item).includes(kw)),per=12,pages=Math.max(1,Math.ceil(list.length/per));this.payPage=Math.min(this.payPage,pages-1);
+    $('#paySum').textContent=GAME.ok?`${fmt(list.length)}건 · ₩${fmt(list.reduce((a,p)=>a+(+p.amt||0),0))}`:'';
+    const empty=`<tr><td colspan="6" class="empty" style="white-space:normal">${GAME.ok?'결제 내역이 없어요.':'게임 서버가 연결되면 결제 내역이 나와요.'}</td></tr>`;
+    $('#payTbl').innerHTML=`<thead><tr><th>결제 시각</th><th>닉네임</th><th>서버</th><th>상품</th><th>수단</th><th class="num">금액</th></tr></thead><tbody>${list.length?list.slice(this.payPage*per,(this.payPage+1)*per).map(p=>`<tr><td>${dtstr(p.at)}</td><td>${esc(p.nick)}</td><td>${esc(p.srv)}</td><td>${esc(p.item)}</td><td>${esc(p.method)}</td><td class="num">₩${fmt(p.amt)}</td></tr>`).join(''):empty}</tbody>`;
     this.pager('#payPager',this.payPage,pages,'',d=>{this.payPage+=d;this.payments()})},
   pager(sel,page,pages,extra,cb){$(sel).innerHTML=`<button class="ghost sm" ${page?'':'disabled'}>‹ 이전</button><span>${page+1} / ${pages}${extra?' · '+extra:''}</span><button class="ghost sm" ${page<pages-1?'':'disabled'}>다음 ›</button>`;
     const [a,b]=$(sel).querySelectorAll('button');a.onclick=()=>cb(-1);b.onclick=()=>cb(1)},
   /* ----- 메일 ----- */
-  targets(){const t=activeTargets();$('#tgtN').textContent=fmt(t.length)+'명';
-    $('#tgtTx').innerHTML=`최근 <b>${CONFIG.MAIL_ACTIVE_DAYS}일</b> 안에 접속한 플레이어 전원<br>${SERVERS.map(s=>`${s.id} ${t.filter(p=>p.srv===s.id).length}`).join(' · ')}<br><span style="color:var(--ink3)">10일 넘게 안 들어온 ${fmt(PLAYERS.length-t.length)}명은 빠져요</span>`},
+  targets(){const btn=$('#mSend');
+    if(!GAME.ok){$('#tgtN').textContent='—';$('#tgtTx').innerHTML=`최근 <b>${CONFIG.MAIL_ACTIVE_DAYS}일</b> 안에 접속한 플레이어 전원에게 보내요<br><span style="color:var(--ink3)">게임 서버가 연결되면 받는 사람 수가 나와요</span>`;
+      btn.disabled=true;btn.innerHTML='게임 서버 연결 후 보낼 수 있어요';return}
+    const t=activeTargets();btn.disabled=this.busy;btn.innerHTML='✉ 게임 내 모두 전송';$('#tgtN').textContent=fmt(t.length)+'명';
+    $('#tgtTx').innerHTML=`최근 <b>${CONFIG.MAIL_ACTIVE_DAYS}일</b> 안에 접속한 플레이어 전원<br>${SERVERS.map(s=>`${esc(s.id)} ${t.filter(p=>p.srv===s.id).length}`).join(' · ')}<br><span style="color:var(--ink3)">${CONFIG.MAIL_ACTIVE_DAYS}일 넘게 안 들어온 ${fmt(PLAYERS.length-t.length)}명은 빠져요 · 최종 인원은 게임 서버가 보낼 때 다시 세요</span>`},
   chipHTML(map){return Object.entries(map).map(([id,q])=>{const it=CONFIG.ITEMS.find(x=>x.id===id);return it?`<span class="chip"><span class="ci" style="background:${it.bg}">${it.ic}</span>${it.n} ×${fmt(q)}</span>`:''}).join('')},
   pickedUI(){$$('#itemGrid .item').forEach(b=>{const q=this.picked[b.dataset.id];b.classList.toggle('sel',!!q);b.querySelector('.q').textContent=q?(q>999?Math.round(q/1000)+'k':q):''});
     const ids=Object.keys(this.picked);
@@ -1142,30 +1162,39 @@ const Dash={inited:false,plPage:0,plSort:['last',-1],payPage:0,live:null,iv:null
     this.preview()},
   preview(){$('#pvT').textContent=$('#mTitle').value||'제목';$('#pvB').textContent=$('#mBody').value||'내용';$('#pvR').innerHTML=this.chipHTML(this.picked);
     $('#pvE').textContent=`받은 날부터 ${$('#mExp').value}일 동안 보관돼요`},
-  send(){const t=$('#mTitle').value.trim(),b=$('#mBody').value.trim(),targets=activeTargets();
-    if(!t||!b){toast('제목과 내용을 적어 주세요.','err');return}if(!targets.length){toast('보낼 플레이어가 없어요.','err');return}
-    const n=Object.keys(this.picked).length;
-    ask('게임 내 모두 전송',`최근 ${CONFIG.MAIL_ACTIVE_DAYS}일 접속자 ${fmt(targets.length)}명에게\n「${t}」${n?`\n아이템 ${n}종을 함께`:''} 보낼까요?`,'보내기',()=>this.deliver(t,b,targets))},
-  deliver(title,body,targets){
+  send(){const t=$('#mTitle').value.trim(),b=$('#mBody').value.trim();if(!GAME.ok){toast('게임 서버가 연결되어야 보낼 수 있어요.','err');return}
+    if(!t||!b){toast('제목과 내용을 적어 주세요.','err');return}const targets=activeTargets(),n=Object.keys(this.picked).length;
+    ask('게임 내 모두 전송',`최근 ${CONFIG.MAIL_ACTIVE_DAYS}일 접속자 약 ${fmt(targets.length)}명에게\n「${t}」${n?`\n아이템 ${n}종을 함께`:''} 보낼까요?`,'보내기',()=>this.deliver(t,b))},
+  async deliver(title,body){
     const payload={title,body,items:Object.entries(this.picked).map(([id,qty])=>({id,qty})),expireDays:+$('#mExp').value,activeWithinDays:CONFIG.MAIL_ACTIVE_DAYS};
-    /* 실서비스: POST {게임서버}/admin/mail/broadcast  body=payload
-       → 게임 서버가 서버마다 대상(최근 10일 접속자)을 찾아 우편함에 넣고, 접속 중인 플레이어에겐 바로 알림 */
-    const btn=$('#mSend');btn.disabled=true;$('#sendBox').style.display='block';$('#sendTitle').textContent='서버로 보내는 중';
-    const per=SERVERS.map(s=>({s,total:targets.filter(p=>p.srv===s.id).length,done:0}));
-    $('#sendRows').innerHTML=per.map((r,i)=>`<div class="prog-row"><span>${r.s.id}</span><div class="bar"><i id="pb${i}" style="width:0"></i></div><span class="num" id="pn${i}">연결 중</span></div>`).join('');
-    const all=targets.length;let tick=0;
-    const iv=setInterval(()=>{tick++;let sum=0;per.forEach((r,i)=>{if(tick>2+i){r.done=Math.min(r.total,r.done+Math.ceil(r.total/(8+i*2)))}sum+=r.done;
-        $('#pb'+i).style.width=(r.total?r.done/r.total*100:100)+'%';$('#pn'+i).textContent=tick>2+i?`${r.done}/${r.total}`:'연결 중'});
-      $('#sendPct').textContent=Math.round(sum/all*100)+'%';
-      if(sum>=all){clearInterval(iv);$('#sendTitle').textContent='✓ 모두 보냈어요';btn.disabled=false;
-        const ms=store.get('mails',[]);ms.unshift({...payload,id:Date.now(),count:all,at:Date.now()});store.set('mails',ms);
-        $('#mTitle').value=$('#mBody').value='';this.picked={};this.pickedUI();this.mailHist();toast(`✉ ${fmt(all)}명의 우편함에 도착했어요.`,'ok',5000)}},220)},
+    const btn=$('#mSend');this.busy=true;btn.disabled=true;$('#sendBox').style.display='block';$('#sendTitle').textContent='게임 서버로 보내는 중…';$('#sendPct').textContent='';$('#sendRows').innerHTML='';
+    try{const res=await api('/admin/mail/broadcast',{method:'POST',body:JSON.stringify(payload)}),count=+res.count||0,per=Array.isArray(res.servers)?res.servers:[];
+      $('#sendTitle').textContent='✓ 게임 서버가 받았어요';$('#sendPct').textContent=fmt(count)+'명';
+      $('#sendRows').innerHTML=per.map(r=>`<div class="prog-row"><span>${esc(r.id)}</span><div class="bar"><i style="width:100%"></i></div><span class="num">${fmt(r.count||0)}명</span></div>`).join('');
+      const ms=store.get('mails',[]);ms.unshift({...payload,id:Date.now(),count,at:Date.now()});store.set('mails',ms);
+      $('#mTitle').value=$('#mBody').value='';this.picked={};this.pickedUI();this.mailHist();toast(`✉ 게임 서버가 ${fmt(count)}명에게 보낸다고 알려 왔어요.`,'ok',5000)}
+    catch(e){$('#sendTitle').textContent='보내지 못했어요';$('#sendPct').textContent='';$('#sendRows').innerHTML=`<div class="hint err">${esc(e.message||e)} — 아무에게도 보내지지 않았을 수 있어요. 게임 서버 기록을 확인한 뒤 다시 보내 주세요.</div>`;toast('메일을 보내지 못했어요.','err')}
+    finally{this.busy=false;this.targets()}},
   mailHist(){const ms=store.get('mails',[]);$('#mHist').innerHTML=ms.length?ms.slice(0,6).map(m=>`<div class="h"><span class="tag t-ev">${fmt(m.count)}명</span><div style="flex:1;min-width:0">
       <div class="t">${esc(m.title)}</div><div class="m">${dtstr(m.at)} · 보관 ${m.expireDays}일</div>${m.items.length?`<div class="chips" style="margin-top:8px">${this.chipHTML(Object.fromEntries(m.items.map(x=>[x.id,x.qty])))}</div>`:''}</div></div>`).join(''):'<div class="empty" style="padding:20px">아직 보낸 메일이 없어요.</div>'}
 };
 
+
+/* ---------- 30분 동안 아무 동작이 없으면 자동 로그아웃 ---------- */
+function doLogout(msg,type='info'){sess.del('user');sess.del('dev2fa');sess.del('lastActive');clearInterval(Dash.iv);
+  $$('.modal.on').forEach(m=>m.classList.remove('on'));$('#qForm').classList.remove('on');$('#ntForm').classList.remove('on');
+  if(msg)toast(msg,type,6000);renderAuth();renderNotices();renderQna();if(['#dash','#mail'].includes(location.hash))history.replaceState(null,'','#top')}
+const IDLE_MS=CONFIG.IDLE_MINUTES*60e3;let idleWarned=false,lastWrite=0;
+function markActive(){if(!me())return;const n=Date.now();if(n-lastWrite<5000)return;lastWrite=n;idleWarned=false;sess.set('lastActive',n)}
+['pointerdown','pointermove','keydown','scroll','touchstart','wheel'].forEach(ev=>addEventListener(ev,markActive,{passive:true}));
+function checkIdle(){if(!me())return;let last=+sess.get('lastActive')||0;if(!last){sess.set('lastActive',Date.now());return}
+  const left=IDLE_MS-(Date.now()-last);
+  if(left<=0){doLogout(`${CONFIG.IDLE_MINUTES}분 동안 움직임이 없어서 자동으로 로그아웃했어요.`,'err');return}
+  if(left<=2*60e3&&!idleWarned){idleWarned=true;toast('2분 뒤 자동으로 로그아웃돼요. 계속하려면 화면을 눌러 주세요.','info',8000)}}
+setInterval(checkIdle,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkIdle()});addEventListener('focus',checkIdle);
+
 /* ---------- 시작 ---------- */
-renderAuth();renderNotices();renderQna();watchReveal();onScroll();
+checkIdle();renderAuth();renderNotices();renderQna();watchReveal();onScroll();
 if(location.hash&&location.hash!=='#top'&&!isDev()&&['#dash','#mail'].includes(location.hash))history.replaceState(null,'','#top');
 </script>
 </body>
