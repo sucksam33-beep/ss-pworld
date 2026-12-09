@@ -531,7 +531,7 @@ footer .big{font-family:var(--display);font-weight:900;font-size:clamp(40px,10vw
   <div class="stitch sheet" style="position:relative">
     <button class="x" data-close>✕</button>
     <img class="mini" data-sprite="earth" alt="">
-    <h3 class="cream">로그인</h3><p class="sub">주머니를 열고 들어오세요.</p>
+    <h3 class="cream">로그인</h3><p class="sub" id="loginPrompt">주머니를 열고 들어오세요.</p>
     <div class="field"><label>아이디</label><input class="inp" id="liId" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
     <div class="field"><label>비밀번호</label><input class="inp" id="liPw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
     <div class="hint err" id="liErr"></div>
@@ -580,18 +580,6 @@ footer .big{font-family:var(--display);font-weight:900;font-size:clamp(40px,10vw
   </div>
 </div>
 
-<!-- ===================== Google 데모 ===================== -->
-<div class="modal" id="mGoogle">
-  <div class="stitch sheet" style="position:relative">
-    <button class="x" data-close>✕</button>
-    <h3 class="cream" style="font-size:26px">Google 계정 연동</h3>
-    <p class="sub">데모 화면이에요. 실제 서비스에서는 Google 로그인 창이 떠요.</p>
-    <div class="field"><label>Google 이메일</label><input class="inp" id="gEmail" placeholder="name@gmail.com"></div>
-    <div class="field"><label>이름</label><input class="inp" id="gName" placeholder="Google 계정 이름"></div>
-    <button class="burlap full" id="gOk">계속</button>
-  </div>
-</div>
-
 <!-- ===================== 확인 ===================== -->
 <div class="modal" id="mConfirm">
   <div class="stitch sheet" style="position:relative;text-align:center;max-width:420px">
@@ -624,27 +612,25 @@ footer .big{font-family:var(--display);font-weight:900;font-size:clamp(40px,10vw
    설정 — 실서비스로 옮길 때 여기만 바꾸면 돼요
    ========================================================= */
 const CONFIG={
-  GOOGLE_CLIENT_ID:'',          // Google Cloud OAuth 클라이언트 ID (비우면 데모 창)
   DEV:{id:'s50119502',          // 비밀번호·2차 비밀번호는 원문 대신 SHA-256 해시만 넣어 둠
     pwHash:'319648dae0e24ad1a59f93ffa161c6cce0478c7fb155e342c5e56c46c65df6e5',
     otpHash:'8ca18523545db4e0264577a9d277b8cf032fe5743a95de4ab4fec927a2c560c2'},
   SALT:'argo::', CODE_TTL:180, OTP_MAX_TRY:5, OTP_LOCK_MIN:5,
-  GAME_API:'',                  // 게임 서버 관리 API 주소 (예: https://api.argo-game.com). 비우면 '연결 전'으로 표시
+  GAME_API:'https://argo-server.argo-city.workers.dev',
   IDLE_MINUTES:30,              // 이 시간 동안 아무 동작이 없으면 자동 로그아웃
   MAIL_ACTIVE_DAYS:10,          // 메일 대상: 최근 N일 안에 접속한 플레이어
-  /* 게임에 들어 있는 아이템 목록 — 실제 아이템 코드(id)로 바꿔 주세요 */
   ITEMS:[
-    {id:'res_scrap',  n:'고철',        ic:'🔩',bg:'#5b6478'},
-    {id:'res_fuel',   n:'연료',        ic:'⛽',bg:'#8a3b4a'},
-    {id:'res_food',   n:'식량',        ic:'🍖',bg:'#8a5a22'},
-    {id:'res_steel',  n:'강철판',      ic:'🧱',bg:'#4a5a7a'},
-    {id:'res_power',  n:'전력 셀',     ic:'🔋',bg:'#2f6b4e'},
-    {id:'cur_credit', n:'크레딧',      ic:'💎',bg:'#2a5f8f'},
-    {id:'boost_1h',   n:'건설 가속 1시간',ic:'⏩',bg:'#5a3f8f'},
-    {id:'card_common',n:'챔피언 카드 · 일반',ic:'🃏',bg:'#4b5563'},
-    {id:'card_rare',  n:'챔피언 카드 · 희귀',ic:'🃏',bg:'#1d5f8a'},
-    {id:'card_epic',  n:'챔피언 카드 · 영웅',ic:'🃏',bg:'#5b3a9c'},
-    {id:'card_legend',n:'챔피언 카드 · 레전드',ic:'🃏',bg:'#9a6a12'}
+    {id:'크레딧',n:'크레딧',ic:'💎',bg:'#2a5f8f',qty:100},
+    {id:'크리스탈',n:'크리스탈',ic:'🔷',bg:'#5a3f8f',qty:100},
+    {id:'돌',n:'돌',ic:'🪨',bg:'#5b6478',qty:100},
+    {id:'고철',n:'고철',ic:'🔩',bg:'#5b6478',qty:100},
+    {id:'강철',n:'강철',ic:'🧱',bg:'#4a5a7a',qty:100},
+    {id:'보급품',n:'보급품',ic:'📦',bg:'#8a5a22',qty:100},
+    {id:'공사 가속 1시간',n:'공사 가속 1시간',ic:'⏩',bg:'#5a3f8f',qty:1},
+    {id:'모집권',n:'모집권',ic:'🎟️',bg:'#4b5563',qty:1},
+    {id:'경험치 칩',n:'경험치 칩',ic:'💾',bg:'#1d5f8a',qty:1},
+    {id:'보급 상자',n:'보급 상자',ic:'🎁',bg:'#2f6b4e',qty:1},
+    {id:'에픽 선택권',n:'에픽 선택권',ic:'🃏',bg:'#5b3a9c',qty:1}
   ]
 };
 
@@ -712,13 +698,35 @@ if(!store.get('mails'))store.set('mails',[]);
    POST /admin/mail/broadcast  {title,body,items:[{id,qty}],expireDays,activeWithinDays} → {count, servers:[{id,count}]}
    ※ 이 API는 서버 쪽에서 개발자 로그인(세션)으로 막아야 해요. 페이지 안에 비밀 키를 넣지 마세요. */
 let SERVERS=[],PLAYERS=[],PAYMENTS=[],GAME={ok:false,err:'',at:0};
-async function api(path,opt={}){if(!CONFIG.GAME_API)throw new Error('NO_API');
-  const r=await fetch(CONFIG.GAME_API.replace(/\/$/,'')+path,{credentials:'include',...opt,headers:{'Content-Type':'application/json',...(opt.headers||{})}});
-  if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
-async function loadGame(){if(!CONFIG.GAME_API){GAME={ok:false,err:'NO_API',at:Date.now()};SERVERS=[];PLAYERS=[];PAYMENTS=[];return}
-  try{const [sv,pl,py]=await Promise.all([api('/admin/servers'),api('/admin/players'),api('/admin/payments')]);
-    SERVERS=Array.isArray(sv)?sv:[];PLAYERS=Array.isArray(pl)?pl:[];PAYMENTS=(Array.isArray(py)?py:[]).sort((a,b)=>b.at-a.at);GAME={ok:true,err:'',at:Date.now()}}
-  catch(e){GAME={ok:false,err:String(e.message||e),at:Date.now()}}}
+const GAME_SETUP_PENDING='서버 관리자 설정 대기 중';
+async function api(path,opt={}){
+  if(!CONFIG.GAME_API)throw new Error('NO_API');
+  if(!isDev())throw new Error('개발자 Google 로그인이 필요해요.');
+  const headers=new Headers(opt.headers);
+  headers.set('Content-Type','application/json');
+  headers.set('Authorization','Bearer '+developerGameAuth.credential);
+  headers.set('x-dev-id',developerGameAuth.id);
+  const r=await fetch(CONFIG.GAME_API.replace(/\/$/,'')+path,{
+    ...opt,credentials:'include',redirect:'error',headers
+  });
+  if(!r.ok)throw new Error(r.status===503?GAME_SETUP_PENDING:'HTTP '+r.status);
+  return r.json();
+}
+async function loadGame(){
+  const auth=developerGameAuth;
+  const results=await Promise.allSettled([api('/admin/servers'),api('/admin/players'),api('/admin/payments')]);
+  if(auth!==developerGameAuth||!isDev())return;
+  const failures=results.filter(result=>result.status==='rejected');
+  if(failures.length){
+    const messages=failures.map(({reason})=>String(reason.message||reason));
+    SERVERS=[];PLAYERS=[];PAYMENTS=[];
+    GAME={ok:false,err:messages.includes(GAME_SETUP_PENDING)?GAME_SETUP_PENDING:messages[0],at:Date.now()};
+    return;
+  }
+  const [sv,pl,py]=results.map(({value})=>Array.isArray(value)?value:[]);
+  SERVERS=sv;PLAYERS=pl;PAYMENTS=py.sort((a,b)=>b.at-a.at);
+  GAME={ok:true,err:'',at:Date.now()};
+}
 const activeTargets=()=>PLAYERS.filter(p=>Date.now()-p.last<=CONFIG.MAIL_ACTIVE_DAYS*86400e3);
 
 
@@ -914,7 +922,10 @@ setTimeout(()=>{makeSprites();$$('#brandH .l').forEach((l,i)=>setTimeout(()=>scr
 /* =========================================================
    세션 · 메뉴
    ========================================================= */
-const me=()=>sess.get('user');
+const me=()=>{
+  const user=sess.get('user');
+  return user?.role==='dev'&&(!developerGameAuth||developerGameAuth.expiresAt<=Date.now())?null:user;
+};
 const isDev=()=>{const u=me();return!!(u&&u.role==='dev'&&sess.get('dev2fa')===true)};
 function renderAuth(){
   const u=me(),dev=isDev();document.body.classList.toggle('is-dev',dev);
@@ -989,13 +1000,19 @@ $('#qSubmit').onclick=()=>{const t=$('#qTitle').value.trim(),b=$('#qBody').value
 function login(){const id=$('#liId').value.trim().toLowerCase(),pw=$('#liPw').value;$('#liErr').textContent='';
   if(/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(id)){$('#liErr').textContent='한글이 들어갔어요. 키보드를 영문으로 바꿔서 입력해 주세요.';return}
   if(!id||!pw){$('#liErr').textContent='아이디와 비밀번호를 입력하세요.';return}
-  if(id===CONFIG.DEV.id){if(H(pw)!==devCred().pwHash){$('#liErr').textContent='아이디 또는 비밀번호가 맞지 않아요.';return}
+  if(id===CONFIG.DEV.id){if(!developerGoogleVerified()||H(pw)!==devCred().pwHash){$('#liErr').textContent='아이디 또는 비밀번호가 맞지 않아요.';return}
     $('#mLogin').classList.remove('on');
     askOtp('개발자 계정이에요. 2차 비밀번호 6자리를 입력하세요.',()=>{$('#liPw').value='';
-      const enter=()=>{sess.set('user',{id:CONFIG.DEV.id,name:'개발자',role:'dev'});sess.set('dev2fa',true);sess.set('lastActive',Date.now());
+      const enter=()=>{
+        if(!developerGoogleVerified()){toast('Google 인증이 만료됐어요. 다시 로그인해 주세요.','err');return}
+        developerGameAuth={...pendingDeveloperGoogle,id};
+        pendingDeveloperGoogle=null;
+        $('#loginPrompt').textContent='주머니를 열고 들어오세요.';
+        sess.set('user',{id:CONFIG.DEV.id,name:'개발자',role:'dev'});sess.set('dev2fa',true);sess.set('lastActive',Date.now());
         toast('개발자로 들어왔어요. MENU에서 대시보드·메일 작성을 열 수 있어요.','ok',5000);renderAuth();renderNotices();renderQna();setTimeout(()=>location.hash='#dash',300)};
       if(devCred().changed)enter();else openChange(enter)});return}
   const u=store.get('users',[]).find(x=>x.id===id);if(!u||u.pw!==H(id+':'+pw)){$('#liErr').textContent='아이디 또는 비밀번호가 맞지 않아요.';return}
+  clearDeveloperGoogle();$('#loginPrompt').textContent='주머니를 열고 들어오세요.';
   sess.set('lastActive',Date.now());sess.set('user',{id:u.id,name:u.name,role:'user'});$('#mLogin').classList.remove('on');$('#liPw').value='';toast(`${esc(u.name)}님, 어서 오세요!`,'ok');renderAuth();renderQna()}
 $('#liBtn').onclick=login;$('#liPw').onkeydown=e=>{if(e.key==='Enter')login()};
 
@@ -1090,12 +1107,66 @@ function googleDone(email,name){const users=store.get('users',[]);let u=users.fi
     u={id,name,google:email,email,via:'google',at:Date.now()};users.push(u);store.set('users',users);toast(`Google 계정으로 가입했어요. 아이디: <b>${esc(id)}</b>`,'ok',6000)}
   else toast(`${esc(u.name)}님, 다시 오셨네요!`,'ok');
   sess.set('lastActive',Date.now());sess.set('user',{id:u.id,name:u.name,role:'user'});$$('.modal').forEach(m=>m.classList.remove('on'));renderAuth();renderQna()}
-const parseJwt=t=>{try{return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){return null}};
-$$('[data-google]').forEach(b=>b.onclick=()=>{if(CONFIG.GOOGLE_CLIENT_ID&&window.google&&google.accounts){google.accounts.id.prompt();return}
-  $$('.modal').forEach(m=>m.classList.remove('on'));$('#gEmail').value='';$('#gName').value='';openModal('mGoogle')});
-$('#gOk').onclick=()=>{const e=$('#gEmail').value.trim(),n=$('#gName').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)||n.length<2){toast('이메일과 이름을 확인하세요.','err');return}googleDone(e,n)};
-if(CONFIG.GOOGLE_CLIENT_ID){const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
-  s.onload=()=>google.accounts.id.initialize({client_id:CONFIG.GOOGLE_CLIENT_ID,callback:r=>{const p=parseJwt(r.credential);if(p&&p.email_verified)googleDone(p.email,p.name||p.email)}});document.head.appendChild(s)}
+let pendingDeveloperGoogle=null,developerGameAuth=null;
+const developerGoogleVerified=()=>pendingDeveloperGoogle?.expiresAt>Date.now();
+function clearDeveloperGoogle(){
+  pendingDeveloperGoogle=null;
+  developerGameAuth=null;
+  SERVERS=[];PLAYERS=[];PAYMENTS=[];GAME={ok:false,err:'',at:0};
+}
+
+$$('[data-google]').forEach(button=>button.onclick=()=>{
+  toast('Google 로그인을 사용할 수 없어요. 잠시 뒤 다시 시도해 주세요.','err');
+});
+
+async function completeGoogleLogin({credential}){
+  try{
+    const response=await fetch('/api/google-login',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({credential})
+    });
+    if(!response.ok)throw new Error();
+    const profile=await response.json();
+    if(!profile.developer){
+      clearDeveloperGoogle();
+      $('#loginPrompt').textContent='주머니를 열고 들어오세요.';
+      googleDone(profile.email,profile.name);
+      return;
+    }
+    pendingDeveloperGoogle={credential,expiresAt:profile.expiresAt};
+    $$('.modal.on').forEach(modal=>modal.classList.remove('on'));
+    $('#liId').value='';
+    $('#liPw').value='';
+    $('#liErr').textContent='';
+    $('#loginPrompt').textContent='Google 인증을 마쳤어요. 개발자 아이디와 비밀번호를 입력하세요.';
+    openModal('mLogin');
+  }catch{
+    toast('Google 계정을 확인하지 못했어요. 다시 시도해 주세요.','err');
+  }
+}
+
+async function prepareGoogleLogin(){
+  try{
+    const response=await fetch('/api/google-login');
+    if(!response.ok)return;
+    const {clientId}=await response.json();
+    if(!clientId)return;
+    const script=document.createElement('script');
+    script.src='https://accounts.google.com/gsi/client';
+    script.async=true;
+    script.onload=()=>{
+      google.accounts.id.initialize({client_id:clientId,callback:completeGoogleLogin});
+      $$('[data-google]').forEach(button=>{
+        const container=document.createElement('div');
+        button.replaceWith(container);
+        google.accounts.id.renderButton(container,{theme:'outline',size:'large',locale:'ko'});
+      });
+    };
+    document.head.appendChild(script);
+  }catch{}
+}
+prepareGoogleLogin();
 
 /* =========================================================
    대시보드 · 메일 작성 (개발자)
@@ -1108,7 +1179,7 @@ const Dash={inited:false,plPage:0,plSort:['last',-1],payPage:0,iv:null,picked:{}
     $('#paySearch').oninput=()=>{this.payPage=0;this.payments()};
     $$('#dTabs button').forEach(b=>b.onclick=()=>{$$('#dTabs button').forEach(x=>x.classList.toggle('on',x===b));$('#tabPl').style.display=b.dataset.t==='pl'?'':'none';$('#tabPay').style.display=b.dataset.t==='pay'?'':'none'});
     $('#itemGrid').innerHTML=CONFIG.ITEMS.map(it=>`<button class="item" data-id="${it.id}"><span class="q"></span><span class="ci" style="background:${it.bg}">${it.ic}</span><span class="nm">${it.n}</span></button>`).join('');
-    $$('#itemGrid .item').forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(this.picked[id])delete this.picked[id];else this.picked[id]=id.startsWith('card')||id.startsWith('boost')?1:100;this.pickedUI()});
+    $$('#itemGrid .item').forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(this.picked[id])delete this.picked[id];else this.picked[id]=CONFIG.ITEMS.find(item=>item.id===id).qty;this.pickedUI()});
     ['#mTitle','#mBody','#mExp'].forEach(s=>$(s).addEventListener('input',()=>this.preview()));
     $('#mSend').onclick=()=>this.send();$('#gRetry').onclick=()=>{toast('게임 서버를 다시 확인하고 있어요…');this.reload()};
     this.pickedUI();
@@ -1116,6 +1187,7 @@ const Dash={inited:false,plPage:0,plSort:['last',-1],payPage:0,iv:null,picked:{}
   render(){this.status();this.kpis();this.servers();this.chart();this.players();this.payments();this.mailHist();this.targets()},
   status(){const el=$('#gameStatus'),t=$('#gStatusText');
     if(GAME.ok){el.dataset.s='ok';t.innerHTML=`<b>게임 서버 연결됨</b> · ${dtstr(GAME.at)}에 받은 자료예요 (1분마다 새로 받아요)`}
+    else if(GAME.err===GAME_SETUP_PENDING){el.dataset.s='off';t.textContent=GAME_SETUP_PENDING}
     else if(GAME.err==='NO_API'){el.dataset.s='off';t.innerHTML='<b>게임 서버 연결 전</b> · 아직 게임 서버 주소가 없어서 플레이어·결제·서버 자료를 보여 드릴 수 없어요. 지어낸 숫자는 보여 주지 않아요.'}
     else{el.dataset.s='err';t.innerHTML=`<b>게임 서버에 연결하지 못했어요</b> · ${esc(GAME.err)} · ${GAME.at?dtstr(GAME.at):''}`}
     $('#dashTime').textContent=GAME.ok?'게임 서버에서 받은 실제 자료만 보여 줘요':'게임 서버가 연결되면 실제 자료가 여기에 나와요';
@@ -1180,7 +1252,7 @@ const Dash={inited:false,plPage:0,plSort:['last',-1],payPage:0,iv:null,picked:{}
     this.preview()},
   preview(){$('#pvT').textContent=$('#mTitle').value||'제목';$('#pvB').textContent=$('#mBody').value||'내용';$('#pvR').innerHTML=this.chipHTML(this.picked);
     $('#pvE').textContent=`받은 날부터 ${$('#mExp').value}일 동안 보관돼요`},
-  send(){const t=$('#mTitle').value.trim(),b=$('#mBody').value.trim();if(!GAME.ok){toast('게임 서버가 연결되어야 보낼 수 있어요.','err');return}
+  send(){const t=$('#mTitle').value.trim(),b=$('#mBody').value.trim();if(!GAME.ok){toast(GAME.err===GAME_SETUP_PENDING?GAME_SETUP_PENDING:'게임 서버가 연결되어야 보낼 수 있어요.','err');return}
     if(!t||!b){toast('제목과 내용을 적어 주세요.','err');return}const targets=activeTargets(),n=Object.keys(this.picked).length;
     ask('게임 내 모두 전송',`최근 ${CONFIG.MAIL_ACTIVE_DAYS}일 접속자 약 ${fmt(targets.length)}명에게\n「${t}」${n?`\n아이템 ${n}종을 함께`:''} 보낼까요?`,'보내기',()=>this.deliver(t,b))},
   async deliver(title,body){
@@ -1191,7 +1263,7 @@ const Dash={inited:false,plPage:0,plSort:['last',-1],payPage:0,iv:null,picked:{}
       $('#sendRows').innerHTML=per.map(r=>`<div class="prog-row"><span>${esc(r.id)}</span><div class="bar"><i style="width:100%"></i></div><span class="num">${fmt(r.count||0)}명</span></div>`).join('');
       const ms=store.get('mails',[]);ms.unshift({...payload,id:Date.now(),count,at:Date.now()});store.set('mails',ms);
       $('#mTitle').value=$('#mBody').value='';this.picked={};this.pickedUI();this.mailHist();toast(`✉ 게임 서버가 ${fmt(count)}명에게 보낸다고 알려 왔어요.`,'ok',5000)}
-    catch(e){$('#sendTitle').textContent='보내지 못했어요';$('#sendPct').textContent='';$('#sendRows').innerHTML=`<div class="hint err">${esc(e.message||e)} — 아무에게도 보내지지 않았을 수 있어요. 게임 서버 기록을 확인한 뒤 다시 보내 주세요.</div>`;toast('메일을 보내지 못했어요.','err')}
+    catch(e){$('#sendTitle').textContent=e.message===GAME_SETUP_PENDING?GAME_SETUP_PENDING:'보내지 못했어요';$('#sendPct').textContent='';$('#sendRows').innerHTML=`<div class="hint err">${esc(e.message||e)} — 아무에게도 보내지지 않았을 수 있어요. 게임 서버 기록을 확인한 뒤 다시 보내 주세요.</div>`;toast('메일을 보내지 못했어요.','err')}
     finally{this.busy=false;this.targets()}},
   mailHist(){const ms=store.get('mails',[]);$('#mHist').innerHTML=ms.length?ms.slice(0,6).map(m=>`<div class="h"><span class="tag t-ev">${fmt(m.count)}명</span><div style="flex:1;min-width:0">
       <div class="t">${esc(m.title)}</div><div class="m">${dtstr(m.at)} · 보관 ${m.expireDays}일</div>${m.items.length?`<div class="chips" style="margin-top:8px">${this.chipHTML(Object.fromEntries(m.items.map(x=>[x.id,x.qty])))}</div>`:''}</div></div>`).join(''):'<div class="empty" style="padding:20px">아직 보낸 메일이 없어요.</div>'}
@@ -1199,13 +1271,17 @@ const Dash={inited:false,plPage:0,plSort:['last',-1],payPage:0,iv:null,picked:{}
 
 
 /* ---------- 30분 동안 아무 동작이 없으면 자동 로그아웃 ---------- */
-function doLogout(msg,type='info'){sess.del('user');sess.del('dev2fa');sess.del('lastActive');clearInterval(Dash.iv);
+function doLogout(msg,type='info'){clearDeveloperGoogle();$('#loginPrompt').textContent='주머니를 열고 들어오세요.';sess.del('user');sess.del('dev2fa');sess.del('lastActive');clearInterval(Dash.iv);
   $$('.modal.on').forEach(m=>m.classList.remove('on'));$('#qForm').classList.remove('on');$('#ntForm').classList.remove('on');
   if(msg)toast(msg,type,6000);renderAuth();renderNotices();renderQna();if(['#dash','#mail'].includes(location.hash))history.replaceState(null,'','#top')}
 const IDLE_MS=CONFIG.IDLE_MINUTES*60e3;let idleWarned=false,lastWrite=0;
 function markActive(){if(!me())return;const n=Date.now();if(n-lastWrite<5000)return;lastWrite=n;idleWarned=false;sess.set('lastActive',n)}
 ['pointerdown','pointermove','keydown','scroll','touchstart','wheel'].forEach(ev=>addEventListener(ev,markActive,{passive:true}));
-function checkIdle(){if(!me())return;let last=+sess.get('lastActive')||0;if(!last){sess.set('lastActive',Date.now());return}
+function checkIdle(){
+  if(developerGameAuth&&developerGameAuth.expiresAt<=Date.now()){
+    doLogout('Google 인증이 만료됐어요. 다시 로그인해 주세요.','err');return;
+  }
+  if(!me())return;let last=+sess.get('lastActive')||0;if(!last){sess.set('lastActive',Date.now());return}
   const left=IDLE_MS-(Date.now()-last);
   if(left<=0){doLogout(`${CONFIG.IDLE_MINUTES}분 동안 움직임이 없어서 자동으로 로그아웃했어요.`,'err');return}
   if(left<=2*60e3&&!idleWarned){idleWarned=true;toast('2분 뒤 자동으로 로그아웃돼요. 계속하려면 화면을 눌러 주세요.','info',8000)}}
