@@ -662,8 +662,22 @@ function sha256(s){function rr(v,a){return(v>>>a)|(v<<(32-a))}const mp=Math.pow,
   for(let i=0;i<8;i++)for(let j=3;j+1;j--){const b=(h[i]>>(j*8))&255;res+=((b<16)?0:'')+b.toString(16)}return res}
 const H=s=>sha256(CONFIG.SALT+s);
 /* 개발자 비밀번호: 바꾼 값이 있으면 그것을 씀 (데모: 이 브라우저에 저장 · 실서비스: 서버에 저장) */
-const devCred=()=>{try{const v=JSON.parse(localStorage.getItem('spw_devCred'));if(v&&v.pwHash)return v}catch(e){}return window.__devCred||{pwHash:CONFIG.DEV.pwHash,otpHash:CONFIG.DEV.otpHash,changed:false}};
-const saveDevCred=v=>{window.__devCred=v;try{localStorage.setItem('spw_devCred',JSON.stringify(v))}catch(e){}};
+const devCred=()=>{
+  try {
+    const saved=JSON.parse(localStorage.getItem('spw_devCred'));
+    if(saved?.pwHash&&saved.otpHash&&saved.changed===true)return saved;
+  } catch {}
+  return {pwHash:CONFIG.DEV.pwHash,otpHash:CONFIG.DEV.otpHash,changed:false};
+};
+const saveDevCred=value=>{
+  try {
+    const serialized=JSON.stringify(value);
+    localStorage.setItem('spw_devCred',serialized);
+    return localStorage.getItem('spw_devCred')===serialized;
+  } catch {
+    return false;
+  }
+};
 
 /* ---------- 저장소 (데모: 브라우저 저장 · 실서비스: 서버 DB) ---------- */
 const mem={},smem={};
@@ -973,7 +987,7 @@ $('#qSubmit').onclick=()=>{const t=$('#qTitle').value.trim(),b=$('#qBody').value
    로그인 · 2차 비밀번호
    ========================================================= */
 function login(){const id=$('#liId').value.trim().toLowerCase(),pw=$('#liPw').value;$('#liErr').textContent='';
-  if(/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(id+pw)){$('#liErr').textContent='한글이 들어갔어요. 키보드를 영문으로 바꿔서 입력해 주세요.';return}
+  if(/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(id)){$('#liErr').textContent='한글이 들어갔어요. 키보드를 영문으로 바꿔서 입력해 주세요.';return}
   if(!id||!pw){$('#liErr').textContent='아이디와 비밀번호를 입력하세요.';return}
   if(id===CONFIG.DEV.id){if(H(pw)!==devCred().pwHash){$('#liErr').textContent='아이디 또는 비밀번호가 맞지 않아요.';return}
     $('#mLogin').classList.remove('on');
@@ -1019,7 +1033,11 @@ function checkChange(final){const pw=$('#cPw').value,pw2=$('#cPw2').value,o=$('#
 ['#cPw','#cPw2','#cOtp','#cOtp2'].forEach(i=>$(i).addEventListener('input',e=>{if(i.includes('Otp'))e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);checkChange(false)}));
 $('#cSave').onclick=()=>{if(!checkChange(true))return;
   /* 실서비스: 서버의 비밀번호 변경 API로 보내고, 서버가 해시를 저장 */
-  saveDevCred({pwHash:H($('#cPw').value),otpHash:H($('#cOtp').value),changed:true,at:Date.now()});
+  if(!saveDevCred({pwHash:H($('#cPw').value),otpHash:H($('#cOtp').value),changed:true,at:Date.now()})){
+    toast('이 브라우저에 비밀번호를 저장할 수 없어요. 사이트 데이터 저장을 허용한 뒤 다시 시도해 주세요.','err',6000);
+    return;
+  }
+  ['#cPw','#cPw2','#cOtp','#cOtp2'].forEach(id=>{$(id).value=''});
   $('#mChange').classList.remove('on');toast('비밀번호와 2차 비밀번호를 바꿨어요. 다음부터는 새 것으로 들어와요.','ok',5000);const cb=changeCb;changeCb=null;cb&&cb()};
 $('#cCancel').onclick=()=>{$('#mChange').classList.remove('on');changeCb=null;toast('로그인을 취소했어요. 비밀번호를 바꿔야 개발자 화면을 쓸 수 있어요.','err',5000)};
 
