@@ -358,11 +358,27 @@ footer .big{font-family:var(--display);font-weight:900;font-size:clamp(40px,10vw
 }
 @media (max-width:400px){.brand{gap:8px}.brand span{font-size:10.5px}.burlap.menu-btn{padding:0 14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+#survey{display:none;min-height:calc(100svh - 110px)}
+body.survey-view main > section:not(#survey){display:none}
+body.survey-view #survey{display:block}
+#survey .wrap{max-width:880px}
+.survey-back{display:inline-flex;margin-bottom:26px;text-decoration:none}
 .survey-card{padding:clamp(16px,4vw,36px)}
-.survey-card fieldset{border:0;border-bottom:1px solid currentColor;margin:0 0 16px;padding:0 0 16px;min-width:0}
-.survey-card legend{font-weight:700;margin-bottom:8px}
-.survey-choices{display:flex;flex-wrap:wrap;gap:8px 20px}
-.survey-choices label{padding:5px 0}
+.survey-card fieldset{border:0;border-bottom:1px solid rgba(233,223,196,.2);margin:0 0 24px;padding:0 0 24px;min-width:0}
+.survey-card legend{color:var(--cream,#e9dfc4);font-weight:700;margin-bottom:12px}
+.survey-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px}
+.survey-choices.survey-ratings{grid-template-columns:repeat(5,minmax(0,1fr))}
+.survey-option{position:relative;display:flex;align-items:center;gap:8px;min-height:48px;padding:9px 11px;border:1px solid #4b5274;border-radius:8px;background:linear-gradient(150deg,#222b49,#161d35);color:#e9dfc4;cursor:pointer;transition:border-color .2s,background .2s}
+.survey-option:hover{border-color:#74d7ca}
+.survey-option input{appearance:none;display:grid;place-items:center;flex:0 0 auto;width:18px;height:18px;margin:0;border:1px solid #8992b4;border-radius:50%;background:#0d1429;cursor:pointer}
+.survey-option input:checked{border-color:#9ee9dc;background:#9ee9dc;color:#0d2428}
+.survey-option input:checked::after{content:'✓';font-size:12px;font-weight:900;line-height:1}
+.survey-option:has(input:checked){border-color:#74d7ca;background:linear-gradient(150deg,#23444c,#162b3b);box-shadow:inset 0 0 0 1px #74d7ca44,0 0 12px #74d7ca26}
+.survey-option:has(input:focus-visible){outline:2px solid #ffd46b;outline-offset:3px}
+.survey-ratings .survey-option{flex-direction:column;justify-content:center;text-align:center;gap:4px;padding:10px 2px;min-height:79px;font-size:clamp(11px,2vw,14px);line-height:1.2}
+.survey-score{color:#ffd46b;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:365px){.survey-ratings{gap:4px}}
+@media(prefers-reduced-motion:reduce){.survey-option{transition:none}}
 .survey-text{display:grid;gap:6px;margin:0 0 16px}
 .survey-text[hidden],#surveyForm[hidden]{display:none}
 .survey-result{margin:14px 0;padding:12px;border-bottom:1px solid currentColor}
@@ -485,7 +501,8 @@ footer .big{font-family:var(--display);font-weight:900;font-size:clamp(40px,10vw
 
 <section class="block" id="survey">
   <div class="wrap">
-    <div class="sec-head"><span class="kicker">ARGO · Survey</span><h2 class="cream">설문조사</h2>
+    <a class="ghost sm survey-back" href="#top">← 메인으로</a>
+    <div class="sec-head"><span class="kicker">ARGO · Survey</span><h2 class="cream" id="surveyHeading" tabindex="-1">설문조사</h2>
       <p id="surveyIntro">설문 문항을 미리 볼 수 있어요. 답변 제출과 게임 보상은 준비 중이에요.</p>
     </div>
     <form id="surveyForm" class="stitch survey-card">
@@ -1353,8 +1370,8 @@ if(surveySubmissionsEnabled){
   $('#surveySubmit').disabled=false;
 }
 $('#surveyQuestions').innerHTML=surveyChoices.map(([key,question,choices])=>
-  `<fieldset><legend>${question}</legend><div class="survey-choices">${choices.map(([value,label])=>
-    `<label><input type="radio" name="${key}" value="${value}" required> ${choices===surveyScale?value+' · ':''}${label}</label>`).join('')}</div></fieldset>`
+  `<fieldset><legend>${question}</legend><div class="survey-choices${choices===surveyScale?' survey-ratings':''}">${choices.map(([value,label])=>
+    `<label class="survey-option"><input type="radio" name="${key}" value="${value}" required>${choices===surveyScale?`<span class="survey-score">${value}</span>`:''}<span>${label}</span></label>`).join('')}</div></fieldset>`
 ).join('')+`<label class="survey-text" id="surveyOther" hidden>기타 경로를 적어 주세요<input class="inp" name="source_other" maxlength="300" disabled></label>`+
 surveyText.map(([key,question])=>`<label class="survey-text">${question} (선택)<textarea class="inp" name="${key}" maxlength="2000" rows="3"></textarea></label>`).join('');
 const surveyOther=surveyForm.elements.source_other;
@@ -1456,7 +1473,17 @@ $('#surveyPrint').onclick=()=>{
   try{window.print()}finally{document.body.classList.remove('print-survey')}
 };
 function openSurveyRoute(){
-  if(location.hash.startsWith('#survey?'))$('#survey').scrollIntoView();
+  const surveyView=location.hash.split('?')[0]==='#survey';
+  const wasSurvey=document.body.classList.contains('survey-view');
+  document.body.classList.toggle('survey-view',surveyView);
+  if(surveyView&&!wasSurvey){
+    $('#surveyHeading').focus({preventScroll:true});
+    window.scrollTo({top:0,behavior:'instant'});
+  }else if(wasSurvey&&!surveyView){
+    const target=document.getElementById(location.hash.slice(1));
+    if(target&&target.id!=='top')target.scrollIntoView();
+    else window.scrollTo({top:0,behavior:'instant'});
+  }
   if(location.hash==='#survey-results'&&isDev())surveyRange.requestSubmit();
 }
 window.addEventListener('hashchange',openSurveyRoute);
