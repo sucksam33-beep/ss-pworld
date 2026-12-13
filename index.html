@@ -361,6 +361,20 @@ footer .big{font-family:var(--display);font-weight:900;font-size:clamp(40px,10vw
 #survey{display:none;min-height:calc(100svh - 110px)}
 body.survey-view main > section:not(#survey){display:none}
 body.survey-view #survey{display:block}
+#item-guide{display:none;min-height:calc(100svh - 110px)}
+body.item-guide-view main > section:not(#item-guide){display:none}
+body.item-guide-view #item-guide{display:block}
+#item-guide .wrap{max-width:1100px}
+.guide-filters{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 12px}
+.guide-filters label{display:grid;gap:5px;flex:1 1 160px;color:#e9dfc4}
+.guide-filters label:first-child{flex-basis:275px}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:14px}
+.guide-item{padding:16px 18px;border-inline-start:3px solid #70b8ab;background:linear-gradient(135deg,#222842,#141c30);overflow-wrap:anywhere}
+.guide-item h3{color:#f4e3bf;margin:0 0 10px}
+.guide-item dl{display:grid;grid-template-columns:58px minmax(0,1fr);gap:6px 12px;margin:0;font-size:.92rem;line-height:1.55}
+.guide-item dt{font-weight:700;color:#9ee9dc}
+.guide-item dd{margin:0}
+#guideCount{color:#bac3dc}
 #survey .wrap{max-width:880px}
 .survey-back{display:inline-flex;margin-bottom:26px;text-decoration:none}
 .survey-card{padding:clamp(16px,4vw,36px)}
@@ -523,6 +537,21 @@ body.survey-view #survey{display:block}
       </div>
     </div>
     <div class="list" id="qnaList"></div>
+  </div>
+</section>
+
+<section class="block" id="item-guide">
+  <div class="wrap">
+    <a class="ghost sm survey-back" href="#top">← 메인으로</a>
+    <div class="sec-head"><span class="kicker">ARGO</span><h2 class="cream" id="guideHeading" tabindex="-1">아이템 도감</h2>
+      <p>메인 기획서에 기록된 아이템의 획득처와 사용처를 찾아보세요.</p>
+    </div>
+    <div class="guide-filters">
+      <label>검색 <input class="inp" id="guideSearch" type="search" placeholder="아이템, 획득처, 사용처 검색"></label>
+      <label>분류 <select class="inp" id="guideCategory"><option value="">전체</option></select></label>
+    </div>
+    <p id="guideCount" role="status"></p>
+    <div class="guide-grid" id="guideItems"></div>
   </div>
 </section>
 
@@ -1018,11 +1047,11 @@ function renderAuth(){
   const u=me(),dev=isDev();document.body.classList.toggle('is-dev',dev);
   $('#ntWriteBtn').style.display=dev?'':'none';
   $('#authBox').innerHTML=u?`<span class="who-chip ${dev?'dev':''}"><span class="dot"></span><span class="txt">${dev?'개발자 · ':''}${esc(u.id)}</span></span>`:`<button class="ghost sm" data-open="mLogin">로그인</button>`;
-  const items=[['notice','공지사항'],['qna','Q&A'],['survey','설문조사']];if(dev)items.push(['dash','대시보드'],['mail','메일 작성'],['survey-results','설문조사 결과']);
-  $('#menuList').innerHTML=items.map(([id,n],i)=>`<li><a href="#${id}" data-go><span class="no">0${i+1}</span>${n}${i>2?'<span class="lock">DEV</span>':''}</a></li>`).join('');
+  const items=[['notice','공지사항'],['qna','Q&A'],['survey','설문조사'],['item-guide','아이템 도감']];if(dev)items.push(['dash','대시보드'],['mail','메일 작성'],['survey-results','설문조사 결과']);
+  $('#menuList').innerHTML=items.map(([id,n],i)=>`<li><a href="#${id}" data-go><span class="no">0${i+1}</span>${n}${i>3?'<span class="lock">DEV</span>':''}</a></li>`).join('');
   $('#menuFoot').innerHTML=u?`<button class="ghost sm" id="logoutBtn">로그아웃</button>`:`<button class="burlap sm" data-open="mLogin">로그인</button><button class="ghost sm" data-open="mSignup">회원가입</button>`;
   if(u)$('#logoutBtn').onclick=()=>{closeMenu();doLogout('로그아웃했어요.')};
-  if(dev){Dash.open();openSurveyRoute()}else clearSurveyReport();
+  if(dev){Dash.open();openPortalRoute()}else clearSurveyReport();
 }
 function openMenu(){document.body.classList.add('menu-open');$('#menuBtn').setAttribute('aria-expanded','true');$('#menu').setAttribute('aria-hidden','false')}
 function closeMenu(){document.body.classList.remove('menu-open');$('#menuBtn').setAttribute('aria-expanded','false');$('#menu').setAttribute('aria-hidden','true')}
@@ -1499,24 +1528,122 @@ $('#surveyPrint').onclick=()=>{
   document.body.classList.add('print-survey');
   try{window.print()}finally{document.body.classList.remove('print-survey')}
 };
-function openSurveyRoute(){
-  const surveyView=location.hash.split('?')[0]==='#survey';
+const itemGuide={
+  '화폐와 포인트':[
+    ['크레딧','정착 지원금, 주민의 🤑 말풍선, 현상금 첫 클리어, 일일 동굴, 호위 의뢰','챔피언 레벨업, 고급 장식 제작, 레나의 생존자 사연 납품'],
+    ['크리스탈','장 완료, 현상금 5스테이지마다 첫 클리어, 일일 동굴, 설문과 계정 연동 보상, 상점 상품','챔피언 뽑기, 공사 즉시 완료, 보급·강철 상자, 기간 일꾼, 선물 구매'],
+    ['개척 포인트','시티의뢰의 오늘의 의뢰 납품','영토 정착, 첫 개척 구역 정착 후 영구 일꾼 추가'],
+    ['현상금 토큰','현상금 스테이지, 현상금 사냥, 일일 동굴, 호위 의뢰','현상금 상점에서 크리스탈 등으로 교환'],
+    ['월간 테마 재화','월간 이벤트 미니게임','교환 상점의 칭호, 대표 장식, 테마 스킨, 테마 선물'],
+    ['구매 마일리지','결제 10원당 1 적립','마일리지 상점의 모집권, 상자, 선택권, 스킨 등'],
+    ['VIP EXP','결제 50원당 1 EXP','VIP 등급 상승'],
+    ['교역 포인트','우주 교역선 납품','교역 상점과 단계 보상'],
+    ['연맹 공헌도','연맹 기부 (서버 업데이트 후)','연맹 상점과 단계 보상'],
+    ['시즌 명성','시즌 보급 납품','시즌 단계 보상'],
+  ],
+  '기본 자원과 가공품':[
+    ['돌','초반 잔해, 채석장, 보급 상자','아르고호 수리와 레벨업, 시설 건설, 생필품 생산, 영토 정착'],
+    ['고철','채석장, 현상금 첫 클리어, 일일 동굴, 보급 상자','아르고호와 시설 공사, 생필품 생산, 함선파 폭동 설득'],
+    ['식물','줍기와 채집. 개별 획득 지점은 기획서에 명시되지 않음','식료품 공장, 의상 공장, 외계 온실의 생산 재료'],
+    ['식수','물 수집기','외계 온실과 의료소의 생산 재료, 땅파기, 원주민파 폭동 설득'],
+    ['해산물','해변 양식장 (아르고호 Lv.9 해금)','요리 생산, 해변 양식장의 생산 재료'],
+    ['요리 (식량)','식료품 공장, 정착 지원금','모집, 구조대, 시티의뢰, 챔피언 레벨업, 영토 정찰, 이주민 폭동 설득'],
+    ['의류','의상 공장','모집, 구조대, 장비, 레나와 아이샤의 생존자 사연 납품'],
+    ['생필품','생필품 공장','모집, 구조대, 상위 업그레이드, 양식장, 병영, 의료소, 보르크 사연 납품'],
+    ['보급품','정착 지원금. 상시 생산 시설은 기획서에 명시되지 않음','변이체파 폭동 설득'],
+  ],
+  '희귀 재료와 개척':[
+    ['강철','채석장 Lv.5, 일일 동굴, 호위 의뢰, 난파선 인양, 강철 상자','아르고호 상위 레벨업, 창고 건설, 장비 강화, 보르크 사연 납품'],
+    ['에너지 수정','채석장 Lv.10','장비 강화, 레나와 아이샤의 생존자 사연 납품'],
+    ['정제수','물 수집기 Lv.8','테라포밍, 연구, 아이샤 사연 납품'],
+    ['발광 수액','외계 온실, 개척 교환소','의료소, 연구'],
+    ['심해 진주','해변 양식장','고급 장식 제작, 교역'],
+    ['운석 합금','운석 낙하 후 크레이터 채굴, 먼 섬 파견','제련소 Lv.5 레전드 장비 제작'],
+    ['중력석','먼 섬 파견','구체적인 사용처는 기획서에 명시되지 않음'],
+    ['중력 핵','정착한 크레이터의 개척 기지','개척 교환소에서 트로피 열쇠로 교환, 개척 기념비 업그레이드'],
+    ['원석 수정','정착한 수정 동굴의 개척 기지','챔피언 각성, 개척 교환소에서 크리스탈로 교환'],
+    ['유적 조각','정착한 유적의 개척 기지','유물 보관소 전시와 합성, 트로피 열쇠 교환, 개척 기념비 업그레이드'],
+    ['희귀 씨앗','정착한 발광 숲의 개척 기지','발광 수액 교환, 개척 기념비 업그레이드'],
+    ['함선 부품','첫 시작 때 아르고호 주변 잔해','아르고호 첫 수리'],
+    ['아르고호 부품','줍기, 사냥, 원정·탐사, 생존자 사연 완료, 난파선 인양','복원 도감의 생산 보너스. 최대 24개로 생산 +20%, 조선소 Lv.5에서 효과 두 배'],
+  ],
+  '챔피언과 전투':[
+    ['챔피언 카드','챔피언 뽑기, 정착 지원금, 아르고호 레벨 보상, 등급 선택권','보유 전투력, 출전 편성, 시설 관리자 배치. 같은 카드 중복은 승급에 사용'],
+    ['챔피언 조각','구체적인 획득처는 기획서에 명시되지 않음','같은 챔피언의 각성'],
+    ['경험치 칩','현상금 패배, 아르고 원정대, 출시 출석 이벤트 (초안)','챔피언 레벨업할 때 칩을 먼저 사용'],
+    ['훈련 경험치','훈련장 생산, 현상금·사냥·보스 전투 승리','챔피언 훈련'],
+    ['모집권','골라 담기 보급, 마일리지 상점, 월간 교환 상점, 출시 이벤트 (초안)','챔피언 모집'],
+    ['트로피 열쇠','영토 개척 전투, 호위 의뢰, 개척 교환소, 골라 담기 보급, 마일리지 상점','트로피 카드 뽑기. 열쇠 1개당 1회'],
+    ['트로피 카드','트로피 열쇠로 뽑기','총 전투력과 추가 효과. 중복은 최대 +5까지 강화하고 이후에는 크레딧으로 전환'],
+    ['에픽 선택권','1~5장 완료, 골라 담기 보급, 마일리지 상점, 출시 이벤트 (초안)','에픽 챔피언 선택'],
+    ['유니크 선택권','마일리지 상점, 사전예약 3단계 (초안)','유니크 챔피언 선택'],
+    ['레전드 선택권','6장 완료, 마일리지 상점, 출시 출석 이벤트 (초안)','레전드 챔피언 선택'],
+    ['신화 선택권','구체적인 획득처는 기획서에 명시되지 않음','신화 챔피언 선택. 신화는 선택권과 합성으로 획득'],
+    ['무기','제련소 Lv.1에서 제작','챔피언 장비. 제련소 Lv.4부터 강화 가능'],
+    ['방어구','제련소 Lv.2에서 제작','챔피언 장비. 제련소 Lv.4부터 강화 가능'],
+    ['레전드 장비','제련소 Lv.5에서 운석 합금으로 제작','챔피언 장비와 전투력 성장'],
+  ],
+  '상자와 편의':[
+    ['보급 상자','상점, 건설 자재 패키지, 골라 담기 보급, 마일리지 상점, 출시 이벤트 (초안)','열면 돌과 고철을 각각 100 × 아르고호 레벨 × 6만큼 획득'],
+    ['강철 상자','상점, 건설 자재 패키지, 골라 담기 보급, 마일리지 상점, 출시 출석 이벤트 (초안)','열면 아르고호 레벨의 제곱만큼 강철 획득 (최소 50)'],
+    ['공사 가속 (1시간)','상점, 건설 자재 패키지, 사전예약 1단계 (초안)','남은 공사 시간 1시간 단축. 아르고호 공사에 우선 적용'],
+    ['공사 가속 (8시간)','골라 담기 보급, 마일리지 상점, 출시 출석 이벤트 (초안)','남은 공사 시간 8시간 단축. 아르고호 공사에 우선 적용'],
+    ['원정 가속 (1시간)','가치표에만 기재. 구체적인 획득처는 기획서에 명시되지 않음','원정 시간 1시간 단축'],
+    ['기간 일꾼','크리스탈로 구매 (3일 30, 7일 60), 골라 담기 보급 (7일), 출시 이벤트 (초안)','기간 동안 동시 공사 인원 추가. 기간 일꾼은 동시에 최대 2명'],
+    ['영구 일꾼','레벨 달성, 첫 개척 구역 정착 뒤 개척 포인트, 일꾼 패키지 (결제 연결 후)','동시 공사 인원 영구 추가'],
+    ['보물상자 (나무, 철, 금)','성벽 밖에 1시간마다 생성 (최대 3개)','열어 보상 획득. 금상자는 자동 전투를 거쳐 열림'],
+  ],
+  '호감도와 수집':[
+    ['금 회중시계','상점에서 크리스탈 70. 하루 5개까지','인물에게 선물하면 호감도 +100'],
+    ['고급 미술품','상점에서 크리스탈 70. 하루 5개까지','인물에게 선물하면 호감도 +100'],
+    ['월간 테마 선물','월간 교환 상점에서 테마별 1종, 재화 210개. 한 달 최대 10개','인물에게 선물하면 호감도 +100'],
+    ['아르고호 스킨','월간 테마 교환, 사전예약·출시 기념, 전 장 완료, 현상금 100스테이지, VIP10, 마일리지 상점','지도 외형 변경, 장착과 수집 보너스'],
+    ['장식 스킨','마일리지 상점, 출시 기념 패키지 (초안)','꾸미기용 장식 외형'],
+    ['월간 대표 장식','월간 이벤트 교환 상점','장식 자리에 배치'],
+    ['조개 등불','심해 진주 5와 크레딧 300으로 제작','장식 배치. 고급 장식 보유 1개당 모든 생산 +1% (최대 +5%)'],
+    ['산호 아치','심해 진주 8과 크레딧 300으로 제작','장식 배치. 고급 장식 생산 보너스에 포함'],
+    ['진주 분수','심해 진주 12와 크레딧 300으로 제작. 월간 M-7 대표 장식과 동일','장식 배치. 고급 장식 생산 보너스에 포함'],
+    ['심해 수족관','심해 진주 18과 크레딧 300으로 제작','장식 배치. 고급 장식 생산 보너스에 포함'],
+    ['진주 왕좌','심해 진주 25와 크레딧 300으로 제작','장식 배치. 고급 장식 생산 보너스에 포함'],
+    ['펫','12종. 개별 획득처는 기획서에 명시되지 않음','장식 자리에 배치'],
+    ['칭호','장 완료, 월간 교환 상점, 랭킹 1위, 스킨 수집 등','프로필과 랭킹에 표시'],
+  ],
+};
+const guideCategory=$('#guideCategory'),guideSearch=$('#guideSearch');
+guideCategory.append(...Object.keys(itemGuide).map(category=>new Option(category,category)));
+function renderItemGuide(){
+  const selected=guideCategory.value;
+  const search=guideSearch.value.toLocaleLowerCase().replace(/\s/g,'');
+  const rows=Object.entries(itemGuide).filter(([category])=>!selected||category===selected).flatMap(([,items])=>items);
+  const matches=rows.filter(item=>item.join(' ').toLocaleLowerCase().replace(/\s/g,'').includes(search));
+  $('#guideCount').textContent=matches.length?`아이템 ${matches.length}개`:'검색 조건에 맞는 아이템이 없어요.';
+  $('#guideItems').innerHTML=matches.map(([item,source,use])=>`<article class="stitch guide-item"><h3>${esc(item)}</h3><dl><dt>획득처</dt><dd>${esc(source)}</dd><dt>사용처</dt><dd>${esc(use)}</dd></dl></article>`).join('');
+}
+guideCategory.addEventListener('change',renderItemGuide);
+guideSearch.addEventListener('input',renderItemGuide);
+renderItemGuide();
+
+function openPortalRoute(){
+  const route=location.hash.split('?')[0];
+  const surveyView=route==='#survey',guideView=route==='#item-guide';
   const wasSurvey=document.body.classList.contains('survey-view');
+  const wasGuide=document.body.classList.contains('item-guide-view');
   document.body.classList.toggle('survey-view',surveyView);
-  if(surveyView&&!wasSurvey){
-    $('#surveyHeading').focus({preventScroll:true});
+  document.body.classList.toggle('item-guide-view',guideView);
+  if((surveyView&&!wasSurvey)||(guideView&&!wasGuide)){
+    $(surveyView?'#surveyHeading':'#guideHeading').focus({preventScroll:true});
     window.scrollTo({top:0,behavior:'instant'});
-  }else if(wasSurvey&&!surveyView){
+  }else if((wasSurvey||wasGuide)&&!surveyView&&!guideView){
     const target=document.getElementById(location.hash.slice(1));
     if(target&&target.id!=='top')target.scrollIntoView();
     else window.scrollTo({top:0,behavior:'instant'});
   }
   if(location.hash==='#survey-results'&&isDev())surveyRange.requestSubmit();
 }
-window.addEventListener('hashchange',openSurveyRoute);
+window.addEventListener('hashchange',openPortalRoute);
 
 /* ---------- 시작 ---------- */
-checkIdle();renderAuth();renderNotices();renderQna();watchReveal();onScroll();openSurveyRoute();
+checkIdle();renderAuth();renderNotices();renderQna();watchReveal();onScroll();openPortalRoute();
 if(location.hash&&location.hash!=='#top'&&!isDev()&&['#dash','#mail'].includes(location.hash))history.replaceState(null,'','#top');
 </script>
 </body>
