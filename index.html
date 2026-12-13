@@ -364,17 +364,41 @@ body.survey-view #survey{display:block}
 #item-guide{display:none;min-height:calc(100svh - 110px)}
 body.item-guide-view main > section:not(#item-guide){display:none}
 body.item-guide-view #item-guide{display:block}
-#item-guide .wrap{max-width:1100px}
-.guide-filters{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 12px}
-.guide-filters label{display:grid;gap:5px;flex:1 1 160px;color:#e9dfc4}
-.guide-filters label:first-child{flex-basis:275px}
-.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:14px}
-.guide-item{padding:16px 18px;border-inline-start:3px solid #70b8ab;background:linear-gradient(135deg,#222842,#141c30);overflow-wrap:anywhere}
-.guide-item h3{color:#f4e3bf;margin:0 0 10px}
-.guide-item dl{display:grid;grid-template-columns:58px minmax(0,1fr);gap:6px 12px;margin:0;font-size:.92rem;line-height:1.55}
-.guide-item dt{font-weight:700;color:#9ee9dc}
+#item-guide .wrap{max-width:1180px}
+#item-guide .sec-head{margin-bottom:22px}
+#item-guide .sec-head p,#guideCount{color:#e1e7f8;font-size:16px}
+#guideSearch{font-size:17px;height:52px;border-color:#8090ac;color:white;background:#101831}
+#guideSearch::placeholder{color:#becbe2}
+#guideTabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+#guideTabs button{font-size:16px;font-weight:700;color:#edf2ff;background:#202c49;border:1px solid #637392;padding:0 19px;border-radius:30px;min-height:44px}
+#guideTabs button:hover{border-color:#ffdf91}
+#guideTabs button[aria-pressed=true]{background:#ffdf91;color:#182039;border-color:#ffdf91}
+#guideTabs button:focus-visible,#guideSearch:focus{outline:3px solid #82f5da;outline-offset:2px}
+.guide-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:12px}
+.guide-item{padding:18px;background:#18233e;border:1px solid #435575;border-radius:20px;color:#f7f9ff;word-break:keep-all;overflow-wrap:anywhere;font-size:16px;line-height:1.55}
+.guide-art{position:relative;display:grid;place-items:center;border-radius:14px;background:radial-gradient(circle at 50% 58%,#3c5376,transparent 68%),#101932;padding:22px 0 8px}
+.guide-art span{position:absolute;left:10px;top:6px;font-size:14px;font-weight:700;color:#b8e8ff}
+.guide-art img{width:112px;height:auto;max-width:95%}
+.guide-item h3{color:#ffebba;font-size:21px;line-height:1.35;margin:14px 0 5px}
+.guide-item p{color:#dde6fb;min-height:3.1em}
+.guide-item dl{margin-top:12px;border-top:1px solid #455779}
+.guide-item dt{margin:12px 0 3px;font-weight:800;color:#8cead7}
 .guide-item dd{margin:0}
-#guideCount{color:#bac3dc}
+@media(max-width:960px){
+  .guide-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+@media(max-width:540px){
+  #item-guide{padding:88px 10px 48px}
+  #item-guide .survey-back{margin-bottom:12px}
+  #item-guide .sec-head p{display:none}
+  #guideTabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:12px 0}
+  #guideTabs button{padding:0;font-size:15px}
+  .guide-item{padding:10px;border-radius:15px;font-size:15px}
+  .guide-item h3{font-size:18px}
+  .guide-art img{width:94px}
+  .guide-art span{font-size:13px}
+}
+#guideCount{font-weight:700}
 #survey .wrap{max-width:880px}
 .survey-back{display:inline-flex;margin-bottom:26px;text-decoration:none}
 .survey-card{padding:clamp(16px,4vw,36px)}
@@ -544,11 +568,11 @@ body.item-guide-view #item-guide{display:block}
   <div class="wrap">
     <a class="ghost sm survey-back" href="#top">← 메인으로</a>
     <div class="sec-head"><span class="kicker">ARGO</span><h2 class="cream" id="guideHeading" tabindex="-1">아이템 도감</h2>
-      <p>메인 기획서에 기록된 아이템의 획득처와 사용처를 찾아보세요.</p>
+      <p>아이템 이름이나 얻는 곳, 쓰는 곳으로 찾아보세요.</p>
     </div>
     <div class="guide-filters">
-      <label>검색 <input class="inp" id="guideSearch" type="search" placeholder="아이템, 획득처, 사용처 검색"></label>
-      <label>분류 <select class="inp" id="guideCategory"><option value="">전체</option></select></label>
+      <input class="inp" id="guideSearch" type="search" aria-label="아이템 검색" placeholder="이름, 설명, 얻는 곳, 쓰는 곳 검색">
+      <div id="guideTabs" role="group" aria-label="아이템 분류"></div>
     </div>
     <p id="guideCount" role="status"></p>
     <div class="guide-grid" id="guideItems"></div>
@@ -1528,98 +1552,104 @@ $('#surveyPrint').onclick=()=>{
   document.body.classList.add('print-survey');
   try{window.print()}finally{document.body.classList.remove('print-survey')}
 };
-const itemGuide={
-  '화폐와 포인트':[
-    ['크레딧','정착 지원금, 주민의 🤑 말풍선, 현상금 첫 클리어, 일일 동굴, 호위 의뢰','챔피언 레벨업, 고급 장식 제작, 레나의 생존자 사연 납품'],
-    ['크리스탈','장 완료, 현상금 5스테이지마다 첫 클리어, 일일 동굴, 설문과 계정 연동 보상, 상점 상품','챔피언 뽑기, 공사 즉시 완료, 보급·강철 상자, 기간 일꾼, 선물 구매'],
-    ['개척 포인트','시티의뢰의 오늘의 의뢰 납품','영토 정착, 첫 개척 구역 정착 후 영구 일꾼 추가'],
-    ['현상금 토큰','현상금 스테이지, 현상금 사냥, 일일 동굴, 호위 의뢰','현상금 상점에서 크리스탈 등으로 교환'],
-    ['월간 테마 재화','월간 이벤트 미니게임','교환 상점의 칭호, 대표 장식, 테마 스킨, 테마 선물'],
-    ['구매 마일리지','결제 10원당 1 적립','마일리지 상점의 모집권, 상자, 선택권, 스킨 등'],
-    ['VIP EXP','결제 50원당 1 EXP','VIP 등급 상승'],
-    ['교역 포인트','우주 교역선 납품','교역 상점과 단계 보상'],
-    ['연맹 공헌도','연맹 기부 (서버 업데이트 후)','연맹 상점과 단계 보상'],
-    ['시즌 명성','시즌 보급 납품','시즌 단계 보상'],
-  ],
-  '기본 자원과 가공품':[
-    ['돌','초반 잔해, 채석장, 보급 상자','아르고호 수리와 레벨업, 시설 건설, 생필품 생산, 영토 정착'],
-    ['고철','채석장, 현상금 첫 클리어, 일일 동굴, 보급 상자','아르고호와 시설 공사, 생필품 생산, 함선파 폭동 설득'],
-    ['식물','줍기와 채집. 개별 획득 지점은 기획서에 명시되지 않음','식료품 공장, 의상 공장, 외계 온실의 생산 재료'],
-    ['식수','물 수집기','외계 온실과 의료소의 생산 재료, 땅파기, 원주민파 폭동 설득'],
-    ['해산물','해변 양식장 (아르고호 Lv.9 해금)','요리 생산, 해변 양식장의 생산 재료'],
-    ['요리 (식량)','식료품 공장, 정착 지원금','모집, 구조대, 시티의뢰, 챔피언 레벨업, 영토 정찰, 이주민 폭동 설득'],
-    ['의류','의상 공장','모집, 구조대, 장비, 레나와 아이샤의 생존자 사연 납품'],
-    ['생필품','생필품 공장','모집, 구조대, 상위 업그레이드, 양식장, 병영, 의료소, 보르크 사연 납품'],
-    ['보급품','정착 지원금. 상시 생산 시설은 기획서에 명시되지 않음','변이체파 폭동 설득'],
-  ],
-  '희귀 재료와 개척':[
-    ['강철','채석장 Lv.5, 일일 동굴, 호위 의뢰, 난파선 인양, 강철 상자','아르고호 상위 레벨업, 창고 건설, 장비 강화, 보르크 사연 납품'],
-    ['에너지 수정','채석장 Lv.10','장비 강화, 레나와 아이샤의 생존자 사연 납품'],
-    ['정제수','물 수집기 Lv.8','테라포밍, 연구, 아이샤 사연 납품'],
-    ['발광 수액','외계 온실, 개척 교환소','의료소, 연구'],
-    ['심해 진주','해변 양식장','고급 장식 제작, 교역'],
-    ['운석 합금','운석 낙하 후 크레이터 채굴, 먼 섬 파견','제련소 Lv.5 레전드 장비 제작'],
-    ['중력석','먼 섬 파견','구체적인 사용처는 기획서에 명시되지 않음'],
-    ['중력 핵','정착한 크레이터의 개척 기지','개척 교환소에서 트로피 열쇠로 교환, 개척 기념비 업그레이드'],
-    ['원석 수정','정착한 수정 동굴의 개척 기지','챔피언 각성, 개척 교환소에서 크리스탈로 교환'],
-    ['유적 조각','정착한 유적의 개척 기지','유물 보관소 전시와 합성, 트로피 열쇠 교환, 개척 기념비 업그레이드'],
-    ['희귀 씨앗','정착한 발광 숲의 개척 기지','발광 수액 교환, 개척 기념비 업그레이드'],
-    ['함선 부품','첫 시작 때 아르고호 주변 잔해','아르고호 첫 수리'],
-    ['아르고호 부품','줍기, 사냥, 원정·탐사, 생존자 사연 완료, 난파선 인양','복원 도감의 생산 보너스. 최대 24개로 생산 +20%, 조선소 Lv.5에서 효과 두 배'],
-  ],
-  '챔피언과 전투':[
-    ['챔피언 카드','챔피언 뽑기, 정착 지원금, 아르고호 레벨 보상, 등급 선택권','보유 전투력, 출전 편성, 시설 관리자 배치. 같은 카드 중복은 승급에 사용'],
-    ['챔피언 조각','구체적인 획득처는 기획서에 명시되지 않음','같은 챔피언의 각성'],
-    ['경험치 칩','현상금 패배, 아르고 원정대, 출시 출석 이벤트 (초안)','챔피언 레벨업할 때 칩을 먼저 사용'],
-    ['훈련 경험치','훈련장 생산, 현상금·사냥·보스 전투 승리','챔피언 훈련'],
-    ['모집권','골라 담기 보급, 마일리지 상점, 월간 교환 상점, 출시 이벤트 (초안)','챔피언 모집'],
-    ['트로피 열쇠','영토 개척 전투, 호위 의뢰, 개척 교환소, 골라 담기 보급, 마일리지 상점','트로피 카드 뽑기. 열쇠 1개당 1회'],
-    ['트로피 카드','트로피 열쇠로 뽑기','총 전투력과 추가 효과. 중복은 최대 +5까지 강화하고 이후에는 크레딧으로 전환'],
-    ['에픽 선택권','1~5장 완료, 골라 담기 보급, 마일리지 상점, 출시 이벤트 (초안)','에픽 챔피언 선택'],
-    ['유니크 선택권','마일리지 상점, 사전예약 3단계 (초안)','유니크 챔피언 선택'],
-    ['레전드 선택권','6장 완료, 마일리지 상점, 출시 출석 이벤트 (초안)','레전드 챔피언 선택'],
-    ['신화 선택권','구체적인 획득처는 기획서에 명시되지 않음','신화 챔피언 선택. 신화는 선택권과 합성으로 획득'],
-    ['무기','제련소 Lv.1에서 제작','챔피언 장비. 제련소 Lv.4부터 강화 가능'],
-    ['방어구','제련소 Lv.2에서 제작','챔피언 장비. 제련소 Lv.4부터 강화 가능'],
-    ['레전드 장비','제련소 Lv.5에서 운석 합금으로 제작','챔피언 장비와 전투력 성장'],
-  ],
-  '상자와 편의':[
-    ['보급 상자','상점, 건설 자재 패키지, 골라 담기 보급, 마일리지 상점, 출시 이벤트 (초안)','열면 돌과 고철을 각각 100 × 아르고호 레벨 × 6만큼 획득'],
-    ['강철 상자','상점, 건설 자재 패키지, 골라 담기 보급, 마일리지 상점, 출시 출석 이벤트 (초안)','열면 아르고호 레벨의 제곱만큼 강철 획득 (최소 50)'],
-    ['공사 가속 (1시간)','상점, 건설 자재 패키지, 사전예약 1단계 (초안)','남은 공사 시간 1시간 단축. 아르고호 공사에 우선 적용'],
-    ['공사 가속 (8시간)','골라 담기 보급, 마일리지 상점, 출시 출석 이벤트 (초안)','남은 공사 시간 8시간 단축. 아르고호 공사에 우선 적용'],
-    ['원정 가속 (1시간)','가치표에만 기재. 구체적인 획득처는 기획서에 명시되지 않음','원정 시간 1시간 단축'],
-    ['기간 일꾼','크리스탈로 구매 (3일 30, 7일 60), 골라 담기 보급 (7일), 출시 이벤트 (초안)','기간 동안 동시 공사 인원 추가. 기간 일꾼은 동시에 최대 2명'],
-    ['영구 일꾼','레벨 달성, 첫 개척 구역 정착 뒤 개척 포인트, 일꾼 패키지 (결제 연결 후)','동시 공사 인원 영구 추가'],
-    ['보물상자 (나무, 철, 금)','성벽 밖에 1시간마다 생성 (최대 3개)','열어 보상 획득. 금상자는 자동 전투를 거쳐 열림'],
-  ],
-  '호감도와 수집':[
-    ['금 회중시계','상점에서 크리스탈 70. 하루 5개까지','인물에게 선물하면 호감도 +100'],
-    ['고급 미술품','상점에서 크리스탈 70. 하루 5개까지','인물에게 선물하면 호감도 +100'],
-    ['월간 테마 선물','월간 교환 상점에서 테마별 1종, 재화 210개. 한 달 최대 10개','인물에게 선물하면 호감도 +100'],
-    ['아르고호 스킨','월간 테마 교환, 사전예약·출시 기념, 전 장 완료, 현상금 100스테이지, VIP10, 마일리지 상점','지도 외형 변경, 장착과 수집 보너스'],
-    ['장식 스킨','마일리지 상점, 출시 기념 패키지 (초안)','꾸미기용 장식 외형'],
-    ['월간 대표 장식','월간 이벤트 교환 상점','장식 자리에 배치'],
-    ['조개 등불','심해 진주 5와 크레딧 300으로 제작','장식 배치. 고급 장식 보유 1개당 모든 생산 +1% (최대 +5%)'],
-    ['산호 아치','심해 진주 8과 크레딧 300으로 제작','장식 배치. 고급 장식 생산 보너스에 포함'],
-    ['진주 분수','심해 진주 12와 크레딧 300으로 제작. 월간 M-7 대표 장식과 동일','장식 배치. 고급 장식 생산 보너스에 포함'],
-    ['심해 수족관','심해 진주 18과 크레딧 300으로 제작','장식 배치. 고급 장식 생산 보너스에 포함'],
-    ['진주 왕좌','심해 진주 25와 크레딧 300으로 제작','장식 배치. 고급 장식 생산 보너스에 포함'],
-    ['펫','12종. 개별 획득처는 기획서에 명시되지 않음','장식 자리에 배치'],
-    ['칭호','장 완료, 월간 교환 상점, 랭킹 1위, 스킨 수집 등','프로필과 랭킹에 표시'],
-  ],
-};
-const guideCategory=$('#guideCategory'),guideSearch=$('#guideSearch');
-guideCategory.append(...Object.keys(itemGuide).map(category=>new Option(category,category)));
+const itemGuide=[
+  {"name":"크레딧","category":"재화","icon":"credit","description":"정착지에서 쓰는 기본 화폐","source":"정착 지원금, 주민의 돈 말풍선, 현상금 첫 클리어, 일일 동굴, 호위 의뢰","use":"챔피언 레벨업, 고급 장식 제작, 레나의 생존자 사연 납품"},
+  {"name":"크리스탈","category":"재화","icon":"crystal","description":"모집과 시간 단축에 쓰는 특별 재화","source":"장 완료, 현상금 5스테이지마다 첫 클리어, 일일 동굴, 설문과 계정 연동 보상, 상점 상품","use":"챔피언 뽑기, 공사 즉시 완료, 보급, 강철 상자, 기간 일꾼, 선물 구매"},
+  {"name":"개척 포인트","category":"재화","icon":"supplypt","description":"새 영토에 정착하기 위한 포인트","source":"시티의뢰의 오늘의 의뢰 납품","use":"영토 정착, 첫 개척 구역 정착 후 영구 일꾼 추가"},
+  {"name":"현상금 토큰","category":"재화","icon":"token","description":"현상금 상점 전용 화폐","source":"현상금 스테이지, 현상금 사냥, 일일 동굴, 호위 의뢰","use":"현상금 상점에서 크리스탈 등으로 교환"},
+  {"name":"월간 테마 재화","category":"재화","icon":"eventpt","description":"매달 테마가 바뀌는 교환 재화","source":"월간 이벤트 미니게임","use":"교환 상점의 칭호, 대표 장식, 테마 스킨, 테마 선물"},
+  {"name":"구매 마일리지","category":"재화","icon":"mileage","description":"결제 금액에 따라 쌓이는 포인트","source":"결제 10원당 1 적립","use":"마일리지 상점의 모집권, 상자, 선택권, 스킨 등"},
+  {"name":"VIP EXP","category":"재화","icon":"vip","description":"VIP 등급을 올리는 경험치","source":"결제 50원당 1 EXP","use":"VIP 등급 상승"},
+  {"name":"교역 포인트","category":"재화","icon":"trade","description":"교역선에 물품을 보내 받는 포인트","source":"우주 교역선 납품","use":"교역 상점과 단계 보상"},
+  {"name":"연맹 공헌도","category":"재화","icon":"alliance","description":"연맹에 기여한 만큼 받는 포인트","source":"연맹 기부 (서버 업데이트 후)","use":"연맹 상점과 단계 보상"},
+  {"name":"시즌 명성","category":"재화","icon":"seasonpt","description":"시즌 보상 단계를 올리는 점수","source":"시즌 보급 납품","use":"시즌 단계 보상"},
+  {"name":"돌","category":"재료","icon":"stone","description":"건설에 필요한 기본 광물","source":"초반 잔해, 채석장, 보급 상자","use":"아르고호 수리와 레벨업, 시설 건설, 생필품 생산, 영토 정착"},
+  {"name":"고철","category":"재료","icon":"scrap","description":"수리와 제작에 쓰는 금속 자원","source":"채석장, 현상금 첫 클리어, 일일 동굴, 보급 상자","use":"아르고호와 시설 공사, 생필품 생산, 함선파 폭동 설득"},
+  {"name":"식물","category":"재료","icon":"plant","description":"공장과 온실에 공급하는 원료","source":"줍기와 채집","use":"식료품 공장, 의상 공장, 외계 온실의 생산 재료"},
+  {"name":"식수","category":"재료","icon":"water","description":"정착지에 필요한 깨끗한 물","source":"물 수집기","use":"외계 온실과 의료소의 생산 재료, 땅파기, 원주민파 폭동 설득"},
+  {"name":"해산물","category":"재료","icon":"seafood","description":"해변에서 기르는 식재료","source":"해변 양식장 (아르고호 Lv.9 해금)","use":"요리 생산, 해변 양식장의 생산 재료"},
+  {"name":"요리 (식량)","category":"재료","icon":"meal","description":"대원과 주민을 위한 식량","source":"식료품 공장, 정착 지원금","use":"모집, 구조대, 시티의뢰, 챔피언 레벨업, 영토 정찰, 이주민 폭동 설득"},
+  {"name":"의류","category":"재료","icon":"cloth","description":"주민에게 지급하는 옷","source":"의상 공장","use":"모집, 구조대, 장비, 레나와 아이샤의 생존자 사연 납품"},
+  {"name":"생필품","category":"재료","icon":"supply","description":"정착 생활에 필요한 물자","source":"생필품 공장","use":"모집, 구조대, 상위 업그레이드, 양식장, 병영, 의료소, 보르크 사연 납품"},
+  {"name":"보급품","category":"재료","icon":"supply","description":"주민을 설득할 때 건네는 물자","source":"정착 지원금","use":"변이체파 폭동 설득"},
+  {"name":"강철","category":"재료","icon":"steel","description":"시설과 장비를 강화하는 금속","source":"채석장 Lv.5, 일일 동굴, 호위 의뢰, 난파선 인양, 강철 상자","use":"아르고호 상위 레벨업, 창고 건설, 장비 강화, 보르크 사연 납품"},
+  {"name":"에너지 수정","category":"재료","icon":"energycrystal","description":"에너지를 품은 강화 재료","source":"채석장 Lv.10","use":"장비 강화, 레나와 아이샤의 생존자 사연 납품"},
+  {"name":"정제수","category":"재료","icon":"purewater","description":"연구에 쓰는 고순도 물","source":"물 수집기 Lv.8","use":"테라포밍, 연구, 아이샤 사연 납품"},
+  {"name":"발광 수액","category":"재료","icon":"glowsap","description":"온실에서 얻는 빛나는 수액","source":"외계 온실, 개척 교환소","use":"의료소, 연구"},
+  {"name":"심해 진주","category":"재료","icon":"pearl","description":"고급 장식의 핵심 재료","source":"해변 양식장","use":"고급 장식 제작, 교역"},
+  {"name":"운석 합금","category":"재료","icon":"meteoralloy","description":"최상급 장비 제작용 금속","source":"운석 낙하 후 크레이터 채굴, 먼 섬 파견","use":"제련소 Lv.5 레전드 장비 제작"},
+  {"name":"중력석","category":"재료","icon":"gravitystone","description":"먼 섬에서 발견되는 희귀 광물","source":"먼 섬 파견","use":"사용처 미공개"},
+  {"name":"중력 핵","category":"재료","icon":"gravitycore","description":"크레이터에서 얻는 개척 자원","source":"정착한 크레이터의 개척 기지","use":"개척 교환소에서 트로피 열쇠로 교환, 개척 기념비 업그레이드"},
+  {"name":"원석 수정","category":"재료","icon":"rawcrystal","description":"각성에 쓰는 동굴 광물","source":"정착한 수정 동굴의 개척 기지","use":"챔피언 각성, 개척 교환소에서 크리스탈로 교환"},
+  {"name":"유적 조각","category":"재료","icon":"ruinshard","description":"합성하거나 전시하는 유물 파편","source":"정착한 유적의 개척 기지","use":"유물 보관소 전시와 합성, 트로피 열쇠 교환, 개척 기념비 업그레이드"},
+  {"name":"희귀 씨앗","category":"재료","icon":"rareseed","description":"발광 숲의 개척 자원","source":"정착한 발광 숲의 개척 기지","use":"발광 수액 교환, 개척 기념비 업그레이드"},
+  {"name":"함선 부품","category":"재료","icon":"shippart","description":"첫 수리에 필요한 잔해 부품","source":"첫 시작 때 아르고호 주변 잔해","use":"아르고호 첫 수리"},
+  {"name":"아르고호 부품","category":"재료","icon":"shippart","description":"복원할수록 생산량이 늘어나는 수집품","source":"줍기, 사냥, 원정, 탐사, 생존자 사연 완료, 난파선 인양","use":"복원 도감의 생산 보너스. 최대 24개로 생산 +20%, 조선소 Lv.5에서 효과 두 배"},
+  {"name":"챔피언 카드","category":"전투","icon":"champion","description":"전투와 시설 관리에 배치하는 대원","source":"챔피언 뽑기, 정착 지원금, 아르고호 레벨 보상, 등급 선택권","use":"보유 전투력, 출전 편성, 시설 관리자 배치. 같은 카드 중복은 승급에 사용"},
+  {"name":"챔피언 조각","category":"전투","icon":"shard","description":"챔피언별 각성 재료","source":"획득처 미공개","use":"같은 챔피언의 각성"},
+  {"name":"경험치 칩","category":"전투","icon":"expchip","description":"챔피언 성장을 돕는 소모품","source":"현상금 패배, 아르고 원정대, 출시 출석 이벤트 (초안)","use":"챔피언 레벨업할 때 칩을 먼저 사용"},
+  {"name":"훈련 경험치","category":"전투","icon":"train_exp","description":"훈련에 필요한 성장 자원","source":"훈련장 생산, 현상금, 사냥, 보스 전투 승리","use":"챔피언 훈련"},
+  {"name":"모집권","category":"전투","icon":"recruit","description":"챔피언을 뽑는 티켓","source":"골라 담기 보급, 마일리지 상점, 월간 교환 상점, 출시 이벤트 (초안)","use":"챔피언 모집"},
+  {"name":"트로피 열쇠","category":"전투","icon":"trophykey","description":"트로피 뽑기 전용 열쇠","source":"영토 개척 전투, 호위 의뢰, 개척 교환소, 골라 담기 보급, 마일리지 상점","use":"트로피 카드 뽑기. 열쇠 1개당 1회"},
+  {"name":"트로피 카드","category":"전투","icon":"trophy","description":"보유하면 전투력이 오르는 카드","source":"트로피 열쇠로 뽑기","use":"총 전투력과 추가 효과. 중복은 최대 +5까지 강화하고 이후에는 크레딧으로 전환"},
+  {"name":"에픽 선택권","category":"선택권","icon":"select_epic","description":"에픽 등급 지정 모집권","source":"1~5장 완료, 골라 담기 보급, 마일리지 상점, 출시 이벤트 (초안)","use":"에픽 챔피언 선택"},
+  {"name":"유니크 선택권","category":"선택권","icon":"select_unique","description":"유니크 등급 지정 모집권","source":"마일리지 상점, 사전예약 3단계 (초안)","use":"유니크 챔피언 선택"},
+  {"name":"레전드 선택권","category":"선택권","icon":"select_legend","description":"레전드 등급 지정 모집권","source":"6장 완료, 마일리지 상점, 출시 출석 이벤트 (초안)","use":"레전드 챔피언 선택"},
+  {"name":"신화 선택권","category":"선택권","icon":"select_myth","description":"신화 등급 지정 모집권","source":"획득처 미공개","use":"신화 챔피언 선택. 신화는 선택권과 합성으로 획득"},
+  {"name":"무기","category":"전투","icon":"weapon","description":"공격력을 높이는 장비","source":"제련소 Lv.1에서 제작","use":"챔피언 장비. 제련소 Lv.4부터 강화 가능"},
+  {"name":"방어구","category":"전투","icon":"armor","description":"체력을 높이는 장비","source":"제련소 Lv.2에서 제작","use":"챔피언 장비. 제련소 Lv.4부터 강화 가능"},
+  {"name":"레전드 장비","category":"전투","icon":"weapon","description":"운석 합금으로 만드는 고급 장비","source":"제련소 Lv.5에서 운석 합금으로 제작","use":"챔피언 장비와 전투력 성장"},
+  {"name":"보급 상자","category":"상자","icon":"shop_supply_box","description":"돌과 고철이 든 자재 상자","source":"상점, 건설 자재 패키지, 골라 담기 보급, 마일리지 상점, 출시 이벤트 (초안)","use":"열면 돌과 고철을 각각 100 × 아르고호 레벨 × 6만큼 획득"},
+  {"name":"강철 상자","category":"상자","icon":"steel_box","description":"함선 레벨에 따라 보상이 커지는 상자","source":"상점, 건설 자재 패키지, 골라 담기 보급, 마일리지 상점, 출시 출석 이벤트 (초안)","use":"열면 아르고호 레벨의 제곱만큼 강철 획득 (최소 50)"},
+  {"name":"공사 가속 (1시간)","category":"가속","icon":"buildspeed","description":"짧은 공사를 마무리하는 가속권","source":"상점, 건설 자재 패키지, 사전예약 1단계 (초안)","use":"남은 공사 시간 1시간 단축. 아르고호 공사에 우선 적용"},
+  {"name":"공사 가속 (8시간)","category":"가속","icon":"buildspeed","description":"긴 공사를 앞당기는 가속권","source":"골라 담기 보급, 마일리지 상점, 출시 출석 이벤트 (초안)","use":"남은 공사 시간 8시간 단축. 아르고호 공사에 우선 적용"},
+  {"name":"원정 가속 (1시간)","category":"가속","icon":"expedition","description":"원정 대기 시간을 줄이는 가속권","source":"획득처 미공개","use":"원정 시간 1시간 단축"},
+  {"name":"기간 일꾼","category":"일꾼","icon":"worker","description":"일정 기간 고용하는 건설 인력","source":"크리스탈로 구매 (3일 30, 7일 60), 골라 담기 보급 (7일), 출시 이벤트 (초안)","use":"기간 동안 동시 공사 인원 추가. 기간 일꾼은 동시에 최대 2명"},
+  {"name":"영구 일꾼","category":"일꾼","icon":"worker","description":"계속 함께하는 건설 인력","source":"레벨 달성, 첫 개척 구역 정착 뒤 개척 포인트, 일꾼 패키지 (결제 연결 후)","use":"동시 공사 인원 영구 추가"},
+  {"name":"보물상자 (나무, 철, 금)","category":"상자","icon":"chest","description":"성벽 밖에서 발견하는 보물","source":"성벽 밖에 1시간마다 생성 (최대 3개)","use":"열어 보상 획득. 금상자는 자동 전투를 거쳐 열림"},
+  {"name":"금 회중시계","category":"선물","icon":"gift_watch","description":"호감도를 높이는 시계","source":"상점에서 크리스탈 70. 하루 5개까지","use":"인물에게 선물하면 호감도 +100"},
+  {"name":"고급 미술품","category":"선물","icon":"gift_art","description":"호감도를 높이는 예술품","source":"상점에서 크리스탈 70. 하루 5개까지","use":"인물에게 선물하면 호감도 +100"},
+  {"name":"월간 테마 선물","category":"선물","icon":"gift_m01","description":"매달 달라지는 한정 선물","source":"월간 교환 상점에서 테마별 1종, 재화 210개. 한 달 최대 10개","use":"인물에게 선물하면 호감도 +100"},
+  {"name":"아르고호 스킨","category":"장식","icon":"skin","description":"함선의 모습을 바꾸는 외형 아이템","source":"월간 테마 교환, 사전예약, 출시 기념, 전 장 완료, 현상금 100스테이지, VIP10, 마일리지 상점","use":"지도 외형 변경, 장착과 수집 보너스"},
+  {"name":"장식 스킨","category":"장식","icon":"skin","description":"원하는 테마 장식을 고르는 아이템","source":"마일리지 상점, 출시 기념 패키지 (초안)","use":"꾸미기용 장식 외형"},
+  {"name":"월간 대표 장식","category":"장식","icon":"deco_m01","description":"월간 테마를 담은 한정 장식","source":"월간 이벤트 교환 상점","use":"장식 자리에 배치"},
+  {"name":"조개 등불","category":"장식","icon":"deco_pearl1","description":"조개 모양의 고급 조명","source":"심해 진주 5와 크레딧 300으로 제작","use":"장식 배치. 고급 장식 보유 1개당 모든 생산 +1% (최대 +5%)"},
+  {"name":"산호 아치","category":"장식","icon":"deco_pearl2","description":"산호로 꾸민 고급 아치","source":"심해 진주 8과 크레딧 300으로 제작","use":"장식 배치. 고급 장식 생산 보너스에 포함"},
+  {"name":"진주 분수","category":"장식","icon":"deco_pearl3","description":"진주를 품은 고급 분수","source":"심해 진주 12와 크레딧 300으로 제작. 월간 M-7 대표 장식과 동일","use":"장식 배치. 고급 장식 생산 보너스에 포함"},
+  {"name":"심해 수족관","category":"장식","icon":"deco_pearl4","description":"심해를 담은 고급 수족관","source":"심해 진주 18과 크레딧 300으로 제작","use":"장식 배치. 고급 장식 생산 보너스에 포함"},
+  {"name":"진주 왕좌","category":"장식","icon":"deco_pearl5","description":"진주로 꾸민 고급 왕좌","source":"심해 진주 25와 크레딧 300으로 제작","use":"장식 배치. 고급 장식 생산 보너스에 포함"},
+  {"name":"펫","category":"장식","icon":"deco_pet0","description":"정착지에 배치하는 동물 친구","source":"총 12종, 획득처 미공개","use":"장식 자리에 배치"},
+  {"name":"칭호","category":"장식","icon":"title","description":"이름과 함께 보여 주는 수집 보상","source":"장 완료, 월간 교환 상점, 랭킹 1위, 스킨 수집 등","use":"프로필과 랭킹에 표시"}
+];
+const guideTabs=$('#guideTabs'),guideSearch=$('#guideSearch');
+const categories=['전체','재화','재료','상자','가속','선택권','전투','일꾼','선물','장식'];
+let guideFilter='전체';
+function guideKey(value){return value.toLowerCase().replace(/\s/g,'')}
 function renderItemGuide(){
-  const selected=guideCategory.value;
-  const search=guideSearch.value.toLocaleLowerCase().replace(/\s/g,'');
-  const rows=Object.entries(itemGuide).filter(([category])=>!selected||category===selected).flatMap(([,items])=>items);
-  const matches=rows.filter(item=>item.join(' ').toLocaleLowerCase().replace(/\s/g,'').includes(search));
-  $('#guideCount').textContent=matches.length?`아이템 ${matches.length}개`:'검색 조건에 맞는 아이템이 없어요.';
-  $('#guideItems').innerHTML=matches.map(([item,source,use])=>`<article class="stitch guide-item"><h3>${esc(item)}</h3><dl><dt>획득처</dt><dd>${esc(source)}</dd><dt>사용처</dt><dd>${esc(use)}</dd></dl></article>`).join('');
+  const search=guideKey(guideSearch.value);
+  const matches=itemGuide.filter(({name,category,description,source,use})=>
+    (guideFilter==='전체'||category===guideFilter)&&
+    [name,category,description,source,use].some(value=>guideKey(value).includes(search)));
+  $('#guideCount').textContent=matches.length?`${guideFilter} ${matches.length}개`:'검색 결과가 없어요. 분류나 검색어를 바꿔 보세요.';
+  $('#guideItems').innerHTML=matches.map(({name,category,icon,description,source,use})=>`
+    <article class="guide-item">
+      <div class="guide-art"><span>${esc(category)}</span><img src="/icons/${icon}.webp" width="128" height="128" loading="lazy" alt=""></div>
+      <h3>${esc(name)}</h3><p>${esc(description)}</p>
+      <dl><dt>얻는 곳</dt><dd>${esc(source)}</dd><dt>쓰는 곳</dt><dd>${esc(use)}</dd></dl>
+    </article>`).join('');
 }
-guideCategory.addEventListener('change',renderItemGuide);
+for(const category of categories){
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent=category;
+  button.setAttribute('aria-pressed',category===guideFilter);
+  button.onclick=()=>{
+    guideFilter=category;
+    for(const tab of guideTabs.children)tab.setAttribute('aria-pressed',tab===button);
+    renderItemGuide();
+  };
+  guideTabs.append(button);
+}
 guideSearch.addEventListener('input',renderItemGuide);
 renderItemGuide();
 
